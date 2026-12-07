@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Βάση Γνώσης · Mesiaris</title>
+<meta name="theme-color" content="#1f4fd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Βάση Γνώσης">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#fff; --ink:#1b1f27; --muted:#6b7280; --line:#e4e7ec;
+  --accent:#1f4fd8; --accent-soft:#e8eefc; --danger:#c62828; --star:#d99a00; --ok:#16803c;
+  --radius:10px; --shadow:0 1px 2px rgba(16,24,40,.06),0 2px 6px rgba(16,24,40,.06);
+  --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:14px;color:var(--ink);background:var(--bg);overscroll-behavior:none}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{background:#f7f8fa}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.icon-btn{border:0;background:transparent;border-radius:8px;padding:6px 9px;font-size:16px;line-height:1;min-width:34px;min-height:34px}
+.icon-btn:hover{background:#eef0f3}
+.inp{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;outline:none;min-width:0}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:99px;background:#eef0f3;color:#374151;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip.cat{background:var(--accent-soft);color:#1d3d9e}
+.chip.brand{background:#f3ecfb;color:#5b2a8a}
+.chip.status{background:#eaf6ee;color:#17603a}
+
+/* ---------- start screen ---------- */
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:50;padding:20px;overflow:auto}
+.start-box{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);max-width:560px;width:100%;padding:28px}
+.start-box h1{margin:0 0 4px;font-size:24px;display:flex;align-items:center;gap:10px}
+.start-box h1 img{width:40px;height:40px;border-radius:10px}
+.start-box .row{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.start-box .row label{font-size:12px;font-weight:600;color:var(--muted)}
+.start-actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.start-actions .btn{padding:12px;font-size:15px}
+.warn{background:#fff6e5;border:1px solid #f3d9a4;color:#7a4f00;padding:12px;border-radius:8px;margin-top:14px;line-height:1.5;word-break:break-word}
+.code{font-family:Consolas,Menlo,monospace;background:#f2f4f7;border-radius:6px;padding:2px 6px;font-size:13px;word-break:break-all;user-select:all}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--accent-soft);border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ---------- layout ---------- */
+#app{display:grid;grid-template-columns:244px 1fr;height:100vh;height:100dvh}
+#side{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brandbar{padding:16px 16px 10px;display:flex;flex-direction:column;gap:10px}
+.brandbar .logo{font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px}
+.brandbar .logo img{width:30px;height:30px;border-radius:8px}
+.brandbar .logo small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+#nav{flex:1;overflow:auto;padding:4px 8px 12px;-webkit-overflow-scrolling:touch}
+.nav-sec{font-size:11px;font-weight:600;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin:14px 8px 4px}
+.nav-item{display:flex;align-items:center;gap:8px;width:100%;border:0;background:transparent;padding:7px 8px;border-radius:7px;text-align:left}
+.nav-item:hover{background:#f2f4f7}
+.nav-item.active{background:var(--accent-soft);color:#1d3d9e;font-weight:600}
+.nav-item .ic{width:20px;text-align:center}
+.nav-item .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav-item .cnt{font-size:12px;color:var(--muted)}
+.nav-item .badge{background:var(--danger);color:#fff;font-size:11px;border-radius:99px;padding:1px 7px}
+.tagcloud{display:flex;flex-wrap:wrap;gap:4px;padding:2px 6px}
+.tagcloud button{border:0;cursor:pointer}
+.tagcloud button.active{background:var(--accent);color:#fff}
+.side-foot{border-top:1px solid var(--line);padding:8px;padding-bottom:calc(8px + var(--sab))}
+.side-foot .folder{font-size:12px;color:var(--muted);padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#navshade{display:none}
+
+#main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#topbar{display:flex;align-items:center;gap:8px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+#topbar .search{flex:1;position:relative;max-width:640px}
+#topbar .search input{width:100%;padding-left:32px}
+#topbar .search span{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted)}
+#menu-btn{display:none}
+#view-title{font-weight:600;font-size:18px;margin-right:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sync-ind{font-size:12px;color:var(--muted);white-space:nowrap}
+#sync-ind.off{color:#b45309}
+#ios-tip{margin:12px 18px 0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45}
+#quick{display:flex;gap:8px;padding:14px 18px 0}
+#quick input{flex:1}
+#content{flex:1;overflow:auto;padding:14px 18px 40px;-webkit-overflow-scrolling:touch}
+.empty{text-align:center;color:var(--muted);padding:60px 20px;line-height:1.5}
+.empty .big{font-size:40px}
+.fab{display:none}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .08s,box-shadow .08s}
+.card:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(16,24,40,.1)}
+.card .thumb{aspect-ratio:4/3;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:38px;color:#b8bec8;overflow:hidden}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card .cb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.ctitle{font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.ctitle .pin{color:var(--star)}
+.cmeta{display:flex;flex-wrap:wrap;gap:4px}
+.csnip{color:#4b5563;font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.ctags{font-size:12px;color:var(--accent);word-break:break-word}
+.cdate{font-size:12px;color:var(--muted);margin-top:auto}
+table.list{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table.list th{font-size:12px;text-align:left;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);background:#fafbfc}
+table.list td{padding:6px 10px;border-bottom:1px solid #f0f2f5;vertical-align:middle}
+table.list tr.row{cursor:pointer}
+table.list tr.row:hover td{background:#f7f9fc}
+table.list .lt{width:44px;height:44px;border-radius:6px;background:#f0f2f5;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#b8bec8;font-size:18px}
+table.list .lt img{width:100%;height:100%;object-fit:cover}
+.lsnip{font-size:12px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* inbox */
+.inbox-help{background:#fff;border:1px dashed #c7cdd8;border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;color:#374151;line-height:1.55}
+.inbox-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.itile{position:relative;background:#fff;border:2px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer}
+.itile.sel{border-color:var(--accent)}
+.itile .im{aspect-ratio:1;background:#f0f2f5;display:flex;align-items:center;justify-content:center;font-size:24px;color:#9aa1ad;font-weight:700}
+.itile .im img{width:100%;height:100%;object-fit:cover}
+.itile .nm{font-size:12px;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.itile input{position:absolute;top:7px;left:7px;width:20px;height:20px;pointer-events:none}
+
+/* ---------- drawer editor ---------- */
+#backdrop{position:fixed;inset:0;background:rgba(17,24,39,.32);z-index:20}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(820px,100%);background:#fff;z-index:21;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.15)}
+.ed-head{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ed-sel{display:flex;gap:6px;align-items:center}
+.ed-sel select{padding:5px 8px;max-width:210px}
+#save-status{font-size:12px;color:var(--muted);margin-left:6px;white-space:nowrap}
+#save-status.err{color:var(--danger);font-weight:600}
+#save-status.off{color:#b45309}
+.ed-body{flex:1;overflow:auto;padding:18px 22px 40px;-webkit-overflow-scrolling:touch}
+.ed-title{width:100%;border:0;font-size:24px;font-weight:700;outline:none;padding:4px 0;background:transparent}
+.ed-title::placeholder{color:#b0b6c0}
+.sec{margin-top:20px}
+.sec h3{font-size:12px;font-weight:600;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin:0 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec h3 .grow{flex:1}
+.tags-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:10px}
+.tags-box .chip button{border:0;background:transparent;padding:0 0 0 4px;color:#6b7280;font-size:13px}
+.tags-box input{border:0;outline:none;flex:1;min-width:140px;padding:3px;background:transparent}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.ftile{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:1;background:#f0f2f5;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ftile img{width:100%;height:100%;object-fit:cover}
+.ftile.cover{outline:3px solid var(--star);outline-offset:-3px}
+.ftile .fact{position:absolute;top:4px;right:4px;display:none;gap:4px}
+.ftile:hover .fact{display:flex}
+.ftile .fact button{border:0;background:rgba(255,255,255,.94);border-radius:6px;padding:4px 8px;font-size:13px;box-shadow:var(--shadow)}
+.ftile.doc{flex-direction:column;gap:6px;padding:8px;text-align:center}
+.ftile.doc .ext{font-weight:700;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px;color:#374151}
+.ftile.doc .dn{font-size:12px;word-break:break-word;line-height:1.25;max-height:3.8em;overflow:hidden}
+.upl{border:2px dashed #c7cdd8;background:#fafbfc;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
+.addtile{border:2px dashed #c7cdd8;background:#fafbfc;flex-direction:column;gap:4px;color:var(--muted);font-size:13px;text-align:center;padding:8px}
+.addtile b{font-size:26px;font-weight:400}
+.camtile{display:none}
+.drop-hint{font-size:12px;color:var(--muted);margin-top:6px}
+#drawer.dragover .ed-body{background:var(--accent-soft)}
+.frow{display:grid;grid-template-columns:minmax(110px,34%) 1fr auto auto;gap:6px;margin-bottom:6px;align-items:center}
+.frow .ficon.hide{display:none}
+textarea.notes{width:100%;min-height:160px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:10px 12px;line-height:1.55;outline:none}
+textarea.notes:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.lchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:#fafbfc;cursor:pointer;max-width:100%}
+.lchip:hover{border-color:var(--accent)}
+.lchip button{border:0;background:transparent;color:#9aa1ad;padding:0 0 0 2px}
+.ed-meta{margin-top:26px;font-size:12px;color:var(--muted)}
+.trash-banner{background:#fdecec;color:#8a1c1c;padding:10px 14px;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- modal ---------- */
+.modal-wrap{position:fixed;inset:0;background:rgba(17,24,39,.4);z-index:40;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px}
+.modal{background:#fff;border-radius:14px;width:min(640px,100%);max-height:86vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal header{padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px;display:flex;align-items:center}
+.modal .mb{padding:14px 18px;overflow:auto;-webkit-overflow-scrolling:touch}
+.modal footer{padding:12px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px}
+.pick-list{display:flex;flex-direction:column;margin-top:10px}
+.pick-item{display:flex;gap:10px;align-items:center;padding:9px 8px;border-radius:8px;cursor:pointer}
+.pick-item:hover{background:#f2f4f7}
+.catrow{display:grid;grid-template-columns:52px 1fr 2fr auto;gap:6px;margin-bottom:6px}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.set-grid textarea{width:100%;min-height:130px}
+label.lbl{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+
+/* lightbox */
+#lightbox{position:fixed;inset:0;background:rgba(10,12,16,.94);z-index:60;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#lightbox img{max-width:94vw;max-height:84vh;object-fit:contain;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#lightbox .lbb{position:absolute;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;border-radius:10px;padding:8px 16px}
+#lightbox .lbb:hover{background:rgba(255,255,255,.25)}
+#lb-prev{left:12px;top:50%}#lb-next{right:12px;top:50%}
+#lb-close{right:12px;top:calc(12px + var(--sat))}
+#lb-dl{left:12px;top:calc(12px + var(--sat));font-size:14px!important}
+#lb-cap{position:absolute;bottom:calc(14px + var(--sab));left:0;right:0;text-align:center;color:#d1d5db;font-size:13px;padding:0 10px}
+
+/* toast */
+#toast{position:fixed;bottom:calc(22px + var(--sab));left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 16px;border-radius:10px;z-index:70;display:flex;gap:12px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+#toast button{background:transparent;border:0;color:#93c5fd;font-weight:600;white-space:nowrap}
+
+#print{display:none}
+@media print{
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-size:12pt;color:#000}
+  #print h1{font-size:20pt;margin:0 0 6pt}
+  #print table{border-collapse:collapse;margin:10pt 0}
+  #print td{border:1px solid #ccc;padding:4pt 8pt;vertical-align:top}
+  #print .pimgs{display:flex;flex-wrap:wrap;gap:8pt;margin-top:10pt}
+  #print .pimgs img{max-width:48%;max-height:9cm;object-fit:contain;border:1px solid #ddd}
+  #print pre{white-space:pre-wrap;font-family:inherit}
+}
+
+/* touch devices: show tile actions, camera options */
+@media (hover:none){
+  .ftile .fact{display:flex}
+  .card:hover{transform:none}
+}
+@media (pointer:coarse){ .camtile{display:flex} }
+
+/* ---------- phone layout ---------- */
+@media (max-width:760px){
+  body{font-size:15px}
+  .inp,input,select,textarea{font-size:16px}           /* stops iOS from zooming in */
+  #app{grid-template-columns:1fr}
+  #side{position:fixed;top:0;left:0;bottom:0;width:min(84vw,310px);z-index:31;transform:translateX(-105%);transition:transform .22s ease;padding-top:var(--sat);box-shadow:8px 0 30px rgba(0,0,0,.18)}
+  body.nav-open #side{transform:none}
+  body.nav-open #navshade{display:block;position:fixed;inset:0;background:rgba(17,24,39,.35);z-index:30}
+  .nav-item{padding:10px 10px}
+  #topbar{flex-wrap:wrap;padding:calc(8px + var(--sat)) calc(12px + var(--sar)) 10px calc(8px + var(--sal));gap:4px}
+  #menu-btn{display:inline-flex;font-size:20px}
+  #view-title{flex:1;font-size:17px;margin:0}
+  #topbar .search{order:10;flex-basis:100%;max-width:none;margin-top:6px}
+  #sort,#btn-export{display:none}
+  #ios-tip{margin:10px 12px 0}
+  #quick{padding:10px 12px 0}
+  #quick-cat{max-width:38%}
+  #content{padding:12px 12px calc(110px + var(--sab))}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card .thumb{aspect-ratio:1}
+  .card .cb{padding:8px 10px 10px;gap:5px}
+  .ctitle{font-size:14px}
+  .csnip{-webkit-line-clamp:2;font-size:12.5px}
+  .cmeta .chip.status{display:none}
+  table.list .hide-m{display:none}
+  .lsnip{max-width:56vw}
+  .fab{display:flex;position:fixed;right:calc(16px + var(--sar));bottom:calc(18px + var(--sab));width:58px;height:58px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:28px;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(31,79,216,.45);z-index:15}
+  #fab-cam{bottom:calc(88px + var(--sab));width:50px;height:50px;right:calc(20px + var(--sar));background:#fff;color:var(--ink);font-size:22px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  #toast{bottom:calc(150px + var(--sab))}
+  #drawer{width:100%;box-shadow:none}
+  .ed-head{padding:calc(6px + var(--sat)) calc(8px + var(--sar)) 8px calc(8px + var(--sal));gap:2px}
+  .ed-sel{order:10;flex-basis:100%;overflow-x:auto;padding:6px 2px 2px;scrollbar-width:none}
+  .ed-sel::-webkit-scrollbar{display:none}
+  .ed-sel select{flex:0 0 auto;max-width:none}
+  #ed-close{font-size:22px}
+  .ed-body{padding:14px 14px calc(60px + var(--sab))}
+  .ed-title{font-size:21px}
+  .files{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .frow{grid-template-columns:40% minmax(0,1fr) auto auto;gap:4px}
+  .frow .fk{font-size:14px;color:#4b5563;background:#fafbfc}
+  .frow .inp{padding:8px}
+  .modal-wrap{padding:0}
+  .modal{width:100%;max-height:none;height:100%;border-radius:0;padding-top:var(--sat)}
+  .modal footer{padding-bottom:calc(12px + var(--sab))}
+  .set-grid{grid-template-columns:1fr}
+  .catrow{grid-template-columns:46px 1fr auto;margin-bottom:14px}
+  .catrow .cf{grid-column:1 / -1;grid-row:2}
+  .catrow .cdel{grid-column:3;grid-row:1}
+  .igrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .start-box{padding:22px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= START / SIGN-IN ================= -->
+<div id="start">
+  <div class="start-box">
+    <h1><img src="icon-192.png" alt="">Βάση Γνώσης</h1>
+    <div class="muted">Mesiaris Group: προϊόντα, υφάσματα, προμηθευτές, πελάτες, ιδέες</div>
+
+    <div id="st-loading" class="hidden" style="margin-top:22px"><span class="spin"></span><span id="st-loading-txt">Φόρτωση…</span></div>
+
+    <div id="st-login" class="hidden">
+      <p style="line-height:1.55;margin-top:18px">Συνδεθείτε με τον λογαριασμό <b>Microsoft 365</b> της εταιρείας. Τα δεδομένα αποθηκεύονται στο OneDrive σας, στον φάκελο <b id="st-folder"></b>.</p>
+      <div class="start-actions">
+        <button id="btn-login" class="btn primary">🔐 Σύνδεση με Microsoft 365</button>
+      </div>
+      <div style="margin-top:14px;font-size:13px"><a href="#" id="st-edit-cfg" class="muted">Ρυθμίσεις σύνδεσης</a></div>
+    </div>
+
+    <div id="st-setup" class="hidden">
+      <p style="line-height:1.55;margin-top:18px">Πρώτη ρύθμιση: συμπληρώστε τα στοιχεία από την καταχώριση της εφαρμογής στο <b>Microsoft Entra</b> (Azure).</p>
+      <div class="row"><label>Application (client) ID</label><input id="cfg-client" class="inp" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><label>Directory (tenant) ID</label><input id="cfg-tenant" class="inp" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocomplete="off" spellcheck="false"></div>
+      <div class="row"><label>Φάκελος στο OneDrive</label><input id="cfg-folder" class="inp" placeholder="Βάση Γνώσης" autocomplete="off"></div>
+      <div class="warn" style="background:#f4f7ff;border-color:#cfdaf8;color:#1d3d9e">Redirect URI (τύπος <b>Single-page application</b>):<br><span class="code" id="cfg-redirect"></span></div>
+      <div class="start-actions"><button id="btn-cfg-save" class="btn primary">Αποθήκευση & συνέχεια</button></div>
+    </div>
+
+    <div id="st-err" class="warn hidden"></div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <aside id="side">
+    <div class="brandbar">
+      <div class="logo"><img src="icon-192.png" alt=""><div>Βάση Γνώσης<small>Mesiaris Group</small></div></div>
+      <button class="btn primary" id="btn-new" title="Νέα καρτέλα (Alt+N)">＋ Νέα καρτέλα</button>
+    </div>
+    <nav id="nav"></nav>
+    <div class="side-foot">
+      <button class="nav-item" data-nav="trash"><span class="ic">🗑️</span><span class="lbl">Κάδος</span><span class="cnt" id="cnt-trash"></span></button>
+      <button class="nav-item" id="btn-settings"><span class="ic">⚙️</span><span class="lbl">Ρυθμίσεις</span></button>
+      <div class="folder" id="folder-name"></div>
+    </div>
+  </aside>
+  <div id="navshade"></div>
+
+  <main id="main">
+    <div id="topbar">
+      <button class="icon-btn" id="menu-btn" title="Μενού">☰</button>
+      <div id="view-title">Όλες</div>
+      <div class="search"><span>🔍</span><input id="q" class="inp" type="search" placeholder="Αναζήτηση σε όλα…" autocomplete="off" enterkeyhint="search"></div>
+      <select id="sort" class="inp" title="Ταξινόμηση">
+        <option value="updated">Πρόσφατα ενημερωμένα</option>
+        <option value="created">Πρόσφατα δημιουργημένα</option>
+        <option value="title">Τίτλος Α→Ω</option>
+      </select>
+      <span id="sync-ind"></span>
+      <button class="icon-btn" id="btn-layout" title="Πλέγμα / Λίστα">☰</button>
+      <button class="icon-btn" id="btn-refresh" title="Συγχρονισμός με OneDrive">⟳</button>
+      <button class="btn sm" id="btn-export" title="Εξαγωγή για Excel">⬇ Excel</button>
+    </div>
+    <div id="ios-tip" class="hidden">
+      <span style="font-size:20px">📲</span>
+      <div style="flex:1">Για εικονίδιο στην αρχική οθόνη: πατήστε <b>Κοινή χρήση</b> <span style="font-size:15px">⎋</span> και μετά <b>«Προσθήκη στην οθόνη Αφετηρίας»</b>.</div>
+      <button class="icon-btn" id="ios-tip-x" title="Κλείσιμο">✕</button>
+    </div>
+    <div id="quick">
+      <input id="quick-in" class="inp" placeholder="✍️ Γρήγορη σημείωση + Enter…" autocomplete="off" enterkeyhint="send">
+      <select id="quick-cat" class="inp" title="Κατηγορία"></select>
+    </div>
+    <div id="content"></div>
+  </main>
+  <button class="fab" id="fab-cam" title="Φωτογραφία σε νέα καρτέλα">📷</button>
+  <button class="fab" id="fab-new" title="Νέα καρτέλα">＋</button>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div id="backdrop" class="hidden"></div>
+<div id="drawer" class="hidden">
+  <div id="trash-banner" class="trash-banner hidden">
+    🗑️ Η καρτέλα είναι στον κάδο.
+    <span class="spacer"></span>
+    <button class="btn sm" id="ed-restore">↩ Επαναφορά</button>
+    <button class="btn sm danger" id="ed-purge">Οριστική διαγραφή</button>
+  </div>
+  <div class="ed-head">
+    <button class="icon-btn" id="ed-close" title="Κλείσιμο (Esc)">✕</button>
+    <div class="ed-sel">
+      <select id="ed-cat" class="inp" title="Κατηγορία"></select>
+      <select id="ed-brand" class="inp" title="Brand"></select>
+      <select id="ed-status" class="inp" title="Κατάσταση"></select>
+    </div>
+    <span id="save-status"></span>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="ed-pin" title="Αγαπημένο">☆</button>
+    <button class="icon-btn" id="ed-print" title="Εκτύπωση / PDF">🖨️</button>
+    <button class="icon-btn" id="ed-del" title="Μεταφορά στον κάδο">🗑️</button>
+  </div>
+  <div class="ed-body">
+    <input id="ed-title" class="ed-title" placeholder="Τίτλος…" autocomplete="off" enterkeyhint="next">
+    <div class="tags-box" id="ed-tags"></div>
+
+    <div class="sec">
+      <h3>Φωτογραφίες & αρχεία</h3>
+      <div class="files" id="ed-files"></div>
+      <div class="drop-hint" id="drop-hint">Σύρετε αρχεία εδώ ή πατήστε <b>Ctrl+V</b> για επικόλληση εικόνας / screenshot. Η φωτογραφία με ★ είναι το εξώφυλλο.</div>
+    </div>
+
+    <div class="sec">
+      <h3>Στοιχεία <span class="grow"></span>
+        <button class="btn sm" id="ed-tpl" title="Προσθήκη των πεδίων της κατηγορίας">Πεδία κατηγορίας</button>
+        <button class="btn sm" id="ed-addf">＋ Πεδίο</button></h3>
+      <div id="ed-fields"></div>
+    </div>
+
+    <div class="sec">
+      <h3>Σημειώσεις</h3>
+      <textarea id="ed-body" class="notes" placeholder="Ελεύθερο κείμενο: λεπτομέρειες, τιμές, συζητήσεις, ιδέες…"></textarea>
+    </div>
+
+    <div class="sec">
+      <h3>Συνδέσεις <span class="grow"></span><button class="btn sm" id="ed-addlink">＋ Σύνδεση</button></h3>
+      <div class="links" id="ed-links"></div>
+      <div id="ed-back-wrap" class="hidden" style="margin-top:10px">
+        <div class="muted" style="font-size:12px;margin-bottom:6px">Αναφέρεται από:</div>
+        <div class="links" id="ed-back"></div>
+      </div>
+    </div>
+    <div class="ed-meta" id="ed-meta"></div>
+  </div>
+</div>
+<input type="file" id="file-in" multiple class="hidden">
+<input type="file" id="cam-in" accept="image/*" capture="environment" class="hidden">
+
+<!-- ================= LIGHTBOX ================= -->
+<div id="lightbox" class="hidden">
+  <img id="lb-img" alt="">
+  <button class="lbb" id="lb-prev">‹</button>
+  <button class="lbb" id="lb-next">›</button>
+  <button class="lbb" id="lb-close">✕</button>
+  <button class="lbb" id="lb-dl">⬇ Αποθήκευση</button>
+  <div id="lb-cap"></div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast" class="hidden"></div>
+<div id="print"></div>
+<datalist id="dl-keys"></datalist>
+<datalist id="dl-tags"></datalist>
+
+<script src="msal-browser.min.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   Βάση Γνώσης v2: web app (PWA) με δεδομένα στο OneDrive (Microsoft 365).
+
+   ΡΥΘΜΙΣΗ: συμπληρώστε τα δύο IDs από το Microsoft Entra ώστε να μη
+   χρειάζεται να τα πληκτρολογεί κανείς σε κάθε συσκευή. Αν μείνουν κενά,
+   η εφαρμογή τα ζητά στην πρώτη οθόνη.
+   ===================================================================== */
+const CONFIG = {
+  clientId: '',            // Application (client) ID
+  tenantId: '',            // Directory (tenant) ID
+  folder:   'Βάση Γνώσης', // φάκελος στη ρίζα του OneDrive
+};
+
+/* Data layout inside the folder (same as v1, so existing data just works):
+     _db/entries/<id>.json   one file per card
+     _db/settings.json
+     _files/<id>/...         photos & attachments (+ _t_ thumbnails)
+     Εισερχόμενα/            files dropped from anywhere, to file later   */
+const DB_DIR = '_db', ENT_DIR = 'entries', FILES_DIR = '_files', INBOX_DIR = 'Εισερχόμενα', README = 'ΔΙΑΒΑΣΕ_ΜΕ.txt';
+const APP_VERSION = 2;
+const SCOPES = ['Files.ReadWrite', 'User.Read'];
+const GRAPH = 'https://graph.microsoft.com/v1.0';
+const REDIRECT_URI = location.origin + location.pathname.replace(/index\.html$/, '');
+
+const DEFAULT_SETTINGS = {
+  version: 1, compress: true, maxSize: 2000,
+  categories: [
+    {id:'product',  icon:'👕', name:'Προϊόν',       fields:['Κωδικός / SKU','Σύνθεση','Χρώματα','Μεγέθη','Τιμή κόστους','Τιμή χονδρικής','Τιμή λιανικής','Προμηθευτής']},
+    {id:'fabric',   icon:'🧵', name:'Ύφασμα / Υλικό',fields:['Σύνθεση','Βάρος (gsm)','Πλάτος','Τιμή ανά μέτρο','MOQ','Προμηθευτής']},
+    {id:'supplier', icon:'🏭', name:'Προμηθευτής',  fields:['Χώρα','Υπεύθυνος','Τηλέφωνο','Email','Website','MOQ','Χρόνος παράδοσης','Όροι πληρωμής']},
+    {id:'customer', icon:'🤝', name:'Πελάτης',      fields:['Υπεύθυνος','Τηλέφωνο','Email','ΑΦΜ','Πόλη','Κανάλι']},
+    {id:'contact',  icon:'📇', name:'Επαφή',        fields:['Εταιρεία','Ρόλος','Τηλέφωνο','Email']},
+    {id:'idea',     icon:'💡', name:'Ιδέα',         fields:['Προτεραιότητα']},
+    {id:'process',  icon:'⚙️', name:'Διαδικασία / How-to', fields:[]},
+    {id:'document', icon:'📄', name:'Έγγραφο',      fields:['Αριθμός','Ημερομηνία λήξης']},
+    {id:'note',     icon:'📝', name:'Σημείωση',     fields:[]},
+  ],
+  brands: ['Dejavu','PICOC','Cinderella','Unitee','ClothDecor','Mesiaris Group'],
+  statuses: ['Ενεργό','Σε εξέλιξη','Σε αναμονή','Ολοκληρώθηκε','Αρχείο'],
+};
+const README_TXT = [
+  'ΒΑΣΗ ΓΝΩΣΗΣ, Mesiaris Group', '',
+  'Τα δεδομένα της εφαρμογής «Βάση Γνώσης». Μην αλλάζετε χειροκίνητα τους φακέλους _db και _files.', '',
+  '  _db          οι καρτέλες (μία καρτέλα = ένα αρχείο .json)',
+  '  _files       φωτογραφίες και συνημμένα κάθε καρτέλας',
+  '  Εισερχόμενα  ρίξτε εδώ αρχεία (από υπολογιστή ή κινητό) για να τα αρχειοθετήσετε μετά', '',
+  'Αντίγραφα: το OneDrive κρατά ιστορικό εκδόσεων και κάδο ανακύκλωσης.',
+].join('\r\n');
+
+const state = {
+  store:null, src:'', settings:structuredClone(DEFAULT_SETTINGS),
+  entries:new Map(), idFiles:new Map(), recent:new Map(),
+  view:{nav:'all', value:null, q:'', sort:'updated', layout:'grid'},
+  inbox:[], inboxSel:new Set(),
+  current:null, urlCache:new Map(), lastScan:0, syncing:false, offline:false,
+  account:null, cfg:null, mode:'graph',
+};
+
+/* ---------------- helpers ---------------- */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ς/g,'σ');
+const nowISO = () => new Date().toISOString();
+const newId = () => 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const fmtDate = s => s ? new Date(s).toLocaleDateString('el-GR',{day:'2-digit',month:'2-digit',year:'numeric'}) : '';
+const fmtDT = s => s ? new Date(s).toLocaleString('el-GR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
+const isImgType = t => /^image\/(jpeg|png|webp|gif|bmp|avif)$/.test(t||'');
+const extOf = n => (String(n).match(/\.([a-z0-9]{1,6})$/i)||[])[1]?.toLowerCase() || '';
+const baseOf = n => String(n).replace(/\.[^.]+$/,'');
+const safeName = s => String(s).replace(/[\\/:*?"<>|#%&{}~+\s]+/g,'_').replace(/^[._]+/,'').slice(0,40) || 'arxeio';
+const skipName = n => n.startsWith('.') || n.startsWith('~$') || /^desktop\.ini$|^thumbs\.db$|\.tmp$/i.test(n);
+const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const typeFromExt = ext => ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',pdf:'application/pdf',heic:'image/heic'}[ext] || '');
+const isPhone = () => matchMedia('(max-width:760px)').matches;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const stripPriv = e => JSON.parse(JSON.stringify(e, (k, v) => k.startsWith('_') ? undefined : v));
+function catOf(id){ return state.settings.categories.find(c => c.id === id) || {id, icon:'📁', name:id||'—', fields:[]}; }
+async function pool(items, n, fn){ let i = 0; await Promise.all(Array.from({length:Math.min(n, items.length)}, async () => { while (i < items.length){ const it = items[i++]; await fn(it); } })); }
+
+function toast(msg, action, ms=3500){
+  const t = $('#toast');
+  t.innerHTML = `<span>${esc(msg)}</span>` + (action ? `<button>${esc(action.label)}</button>` : '');
+  t.classList.remove('hidden');
+  if (action) t.querySelector('button').onclick = () => { t.classList.add('hidden'); action.fn(); };
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.add('hidden'), ms);
+}
+
+/* ---------------- IndexedDB: device cache (fast start, offline reading) ---------------- */
+let _db;
+function idb(){
+  if (!_db) _db = new Promise((res, rej) => {
+    const r = indexedDB.open('mesiaris-kb2', 1);
+    r.onupgradeneeded = () => { for (const s of ['kv','entries','blobs','pending']) r.result.createObjectStore(s); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return _db;
+}
+function idbReq(store, mode, fn){
+  return idb().then(d => new Promise((res, rej) => {
+    const tx = d.transaction(store, mode); let out; const rq = fn(tx.objectStore(store));
+    if (rq) rq.onsuccess = () => { out = rq.result; };
+    tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); tx.onabort = () => rej(tx.error);
+  }));
+}
+const idbGet = (s, k) => idbReq(s, 'readonly', os => os.get(k)).catch(() => undefined);
+const idbPut = (s, k, v) => idbReq(s, 'readwrite', os => os.put(v, k)).catch(e => console.warn('idb', e));
+const idbDel = (s, k) => idbReq(s, 'readwrite', os => os.delete(k)).catch(() => {});
+function idbScan(s, prefix){
+  return idb().then(d => new Promise((res, rej) => {
+    const out = []; const tx = d.transaction(s);
+    const rq = tx.objectStore(s).openCursor(IDBKeyRange.bound(prefix, prefix + '￿'));
+    rq.onsuccess = () => { const c = rq.result; if (c){ out.push([c.key.slice(prefix.length), c.value]); c.continue(); } };
+    tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error);
+  })).catch(() => []);
+}
+const K = k => state.src + '|' + k;
+
+/* ---------------- storage backend: OneDrive via Microsoft Graph ---------------- */
+function GraphStore({base, folder, getToken}){
+  const enc = p => p.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+  const P = (...s) => [folder, ...s].filter(Boolean).join('/');
+  const iu = p => `${base}/me/drive/root:/${enc(p)}:`;
+  async function g(method, url, opt={}, attempt=0){
+    const headers = {...(opt.headers || {})};
+    if (opt.auth !== false) headers.Authorization = 'Bearer ' + await getToken(!!opt._force);
+    let r;
+    try{ r = await fetch(url, {method, headers, body:opt.body}); }
+    catch(e){ if (attempt < 2){ await sleep(700 * (attempt + 1)); return g(method, url, opt, attempt + 1); } const er = new Error('Χωρίς σύνδεση στο διαδίκτυο'); er.offline = true; throw er; }
+    if ([429,500,502,503,504].includes(r.status) && attempt < 4){
+      const ra = +r.headers.get('Retry-After'); await sleep(ra ? ra * 1000 : 800 * 2 ** attempt); return g(method, url, opt, attempt + 1);
+    }
+    if (r.status === 401 && opt.auth !== false && !opt._force) return g(method, url, {...opt, _force:true}, attempt + 1);
+    return r;
+  }
+  async function ok(r){
+    if (r.ok) return r;
+    let msg = ''; try{ const j = await r.json(); msg = j.error?.message || ''; }catch{}
+    const e = new Error(`OneDrive ${r.status}${msg ? ': ' + msg : ''}`); e.status = r.status; throw e;
+  }
+  const gj = async (m, u, o) => { const r = await ok(await g(m, u, o)); return r.status === 204 ? null : r.json(); };
+  const known = new Set();
+  async function ensureFolder(path){
+    let cur = '';
+    for (const s of path.split('/').filter(Boolean)){
+      const parent = cur; cur = cur ? cur + '/' + s : s;
+      if (known.has(cur)) continue;
+      const url = parent ? iu(parent) + '/children' : `${base}/me/drive/root/children`;
+      const r = await g('POST', url, {headers:{'Content-Type':'application/json'}, body:JSON.stringify({name:s, folder:{}, '@microsoft.graph.conflictBehavior':'fail'})});
+      if (!r.ok && r.status !== 409) await ok(r);
+      known.add(cur);
+    }
+  }
+  async function children(path, extra=''){
+    let url = iu(path) + '/children?$top=500' + extra; const out = [];
+    while (url){
+      const r = await g('GET', url);
+      if (r.status === 404) return out;
+      await ok(r); const j = await r.json();
+      out.push(...(j.value || [])); url = j['@odata.nextLink'] || null;
+    }
+    return out;
+  }
+  async function put(path, blob, type){
+    if (blob.size <= 4 * 1024 * 1024)
+      return gj('PUT', iu(path) + '/content', {body:blob, headers:{'Content-Type': type || blob.type || 'application/octet-stream'}});
+    const s = await gj('POST', iu(path) + '/createUploadSession', {headers:{'Content-Type':'application/json'}, body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'replace'}})});
+    const CH = 320 * 1024 * 10; let pos = 0, last = null;
+    while (pos < blob.size){
+      const end = Math.min(pos + CH, blob.size);
+      const r = await ok(await g('PUT', s.uploadUrl, {auth:false, body:blob.slice(pos, end), headers:{'Content-Range':`bytes ${pos}-${end - 1}/${blob.size}`}}));
+      pos = end; if (pos >= blob.size) last = await r.json();
+    }
+    return last;
+  }
+  async function download(item, path){
+    const u = item?.['@microsoft.graph.downloadUrl'];
+    if (u){ const r = await fetch(u); if (r.ok) return r.blob(); }
+    const it = await gj('GET', iu(path) + '?$select=id,name,@microsoft.graph.downloadUrl');
+    if (it['@microsoft.graph.downloadUrl']){ const r = await ok(await fetch(it['@microsoft.graph.downloadUrl'])); return r.blob(); }
+    return (await ok(await g('GET', iu(path) + '/content'))).blob();
+  }
+  async function del(path){ const r = await g('DELETE', iu(path)); if (!r.ok && r.status !== 404) await ok(r); }
+  return {
+    kind:'graph', label:folder,
+    async init(){ for (const p of [P(DB_DIR, ENT_DIR), P(FILES_DIR), P(INBOX_DIR)]) await ensureFolder(p); },
+    async listEntries(){
+      const items = await children(P(DB_DIR, ENT_DIR));
+      return items.filter(i => i.file && i.name.endsWith('.json')).map(i => ({name:i.name, ver:i.eTag || i.lastModifiedDateTime + i.size,
+        load: async () => (await download(i, P(DB_DIR, ENT_DIR, i.name))).text()}));
+    },
+    async putEntry(name, text){ const it = await put(P(DB_DIR, ENT_DIR, name), new Blob([text], {type:'application/json'}), 'application/json'); return it?.eTag || ''; },
+    delEntry: name => del(P(DB_DIR, ENT_DIR, name)),
+    async getSettings(){ try{ return await (await download(null, P(DB_DIR, 'settings.json'))).text(); }catch(e){ if (e.status === 404) return null; throw e; } },
+    putSettings: t => put(P(DB_DIR, 'settings.json'), new Blob([t], {type:'application/json'}), 'application/json'),
+    async putFile(id, name, blob){ await ensureFolder(P(FILES_DIR, id)); await put(P(FILES_DIR, id, name), blob); },
+    getFile: (id, name) => download(null, P(FILES_DIR, id, name)),
+    delFile: (id, name) => del(P(FILES_DIR, id, name)),
+    async delFileDir(id){ await del(P(FILES_DIR, id)); known.delete(P(FILES_DIR, id)); },
+    async listInbox(){
+      let items;
+      try{ items = await children(P(INBOX_DIR), '&$expand=thumbnails'); }catch(e){ items = await children(P(INBOX_DIR)); }
+      return items.filter(i => i.file && !skipName(i.name)).map(i => ({name:i.name, size:i.size, type:i.file.mimeType || typeFromExt(extOf(i.name)),
+        thumbUrl: i.thumbnails?.[0]?.medium?.url || i.thumbnails?.[0]?.small?.url || '',
+        load: async () => { const b = await download(i, P(INBOX_DIR, i.name)); return new File([b], i.name, {type:i.file.mimeType || b.type}); }}));
+    },
+    delInbox: name => del(P(INBOX_DIR, name)),
+    putInbox: (name, blob) => put(P(INBOX_DIR, name), blob),
+    async ensureReadme(){ const r = await g('GET', iu(P(README)) + '?$select=id'); if (r.status === 404) await put(P(README), new Blob([README_TXT], {type:'text/plain'}), 'text/plain'); },
+  };
+}
+
+/* ---------------- storage backend: local folder (demo / testing) ---------------- */
+function FSStore(root, label){
+  const d = {};
+  const dir = async (path, create=true) => { let h = root; for (const p of path) h = await h.getDirectoryHandle(p, {create}); return h; };
+  const write = async (dh, n, data) => { const fh = await dh.getFileHandle(n, {create:true}); const w = await fh.createWritable(); await w.write(data); await w.close(); const f = await fh.getFile(); return f.lastModified + '-' + f.size; };
+  return {
+    kind:'fs', label,
+    async init(){ d.entries = await dir([DB_DIR, ENT_DIR]); d.db = await dir([DB_DIR]); d.files = await dir([FILES_DIR]); d.inbox = await dir([INBOX_DIR]); },
+    async listEntries(){ const out = []; for await (const [name, h] of d.entries.entries()){ if (h.kind !== 'file' || !name.endsWith('.json')) continue; const f = await h.getFile(); out.push({name, ver:f.lastModified + '-' + f.size, load:() => f.text()}); } return out; },
+    putEntry: (n, t) => write(d.entries, n, t),
+    delEntry: n => d.entries.removeEntry(n).catch(() => {}),
+    async getSettings(){ try{ return await (await (await d.db.getFileHandle('settings.json')).getFile()).text(); }catch{ return null; } },
+    putSettings: t => write(d.db, 'settings.json', t),
+    async putFile(id, n, b){ await write(await d.files.getDirectoryHandle(id, {create:true}), n, b); },
+    async getFile(id, n){ return (await (await d.files.getDirectoryHandle(id)).getFileHandle(n)).getFile(); },
+    async delFile(id, n){ try{ await (await d.files.getDirectoryHandle(id)).removeEntry(n); }catch{} },
+    delFileDir: id => d.files.removeEntry(id, {recursive:true}).catch(() => {}),
+    async listInbox(){ const out = []; for await (const [name, h] of d.inbox.entries()){ if (h.kind !== 'file' || skipName(name)) continue; out.push({name, type:typeFromExt(extOf(name)), load:() => h.getFile()}); } return out; },
+    delInbox: n => d.inbox.removeEntry(n).catch(() => {}),
+    putInbox: (n, b) => write(d.inbox, n, b),
+    async ensureReadme(){ try{ await root.getFileHandle(README); }catch{ await write(root, README, README_TXT); } },
+  };
+}
+
+/* ---------------- sign-in (Microsoft 365) ---------------- */
+let pca = null;
+function loadCfg(){
+  let saved = {}; try{ saved = JSON.parse(localStorage.getItem('kb-config') || '{}'); }catch{}
+  return {clientId: CONFIG.clientId || saved.clientId || '', tenantId: CONFIG.tenantId || saved.tenantId || '',
+          folder: saved.folder || CONFIG.folder || 'Βάση Γνώσης'};
+}
+async function authInit(cfg){
+  pca = new msal.PublicClientApplication({
+    auth:{clientId:cfg.clientId, authority:'https://login.microsoftonline.com/' + cfg.tenantId, redirectUri:REDIRECT_URI, postLogoutRedirectUri:REDIRECT_URI, navigateToLoginRequestUrl:false},
+    cache:{cacheLocation:'localStorage'},
+  });
+  await pca.initialize();
+  const res = await pca.handleRedirectPromise();
+  const acc = res?.account || pca.getActiveAccount() || pca.getAllAccounts()[0] || null;
+  if (acc) pca.setActiveAccount(acc);
+  if (location.hash && /code=|error=/.test(location.hash)) history.replaceState(null, '', REDIRECT_URI);
+  return acc;
+}
+async function getToken(force){
+  const account = pca.getActiveAccount();
+  try{ return (await pca.acquireTokenSilent({scopes:SCOPES, account, forceRefresh:force})).accessToken; }
+  catch(e){
+    if (e instanceof msal.InteractionRequiredAuthError || /interaction_required|login_required|consent_required|no_tokens_found|no_account/i.test(e.errorCode || e.message)){
+      await pca.acquireTokenRedirect({scopes:SCOPES, account});
+      return new Promise(() => {});           // page navigates away to sign in
+    }
+    throw e;
+  }
+}
+
+/* ---------------- start ---------------- */
+function stShow(id){ for (const s of ['st-loading','st-login','st-setup']) $('#' + s).classList.toggle('hidden', s !== id); }
+function stLoading(t){ $('#st-loading-txt').textContent = t; stShow('st-loading'); }
+function stError(e){ console.error(e); const el = $('#st-err'); el.innerHTML = '⚠️ ' + esc(e.message || e) + (e.hint ? '<br><br>' + e.hint : ''); el.classList.remove('hidden'); }
+
+async function boot(){
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  const qs = new URLSearchParams(location.search);
+  const local = ['localhost','127.0.0.1'].includes(location.hostname);
+  try{
+    if (qs.has('demo')){
+      state.mode = 'demo';
+      return await startData(FSStore(await navigator.storage.getDirectory(), 'ΔΟΚΙΜΗ (μνήμη browser)'), 'demo');
+    }
+    if (local && qs.get('mockgraph')){
+      state.mode = 'mock'; state.account = {username:'test@mock'};
+      return await startData(GraphStore({base:qs.get('mockgraph'), folder:loadCfg().folder, getToken:async () => 'mock-token'}), 'mock');
+    }
+    if (location.protocol === 'file:'){ stError({message:'Η εφαρμογή ανοίγει από τη διεύθυνση web της (https), όχι ως αρχείο.'}); return; }
+    const cfg = state.cfg = loadCfg();
+    if (!cfg.clientId || !cfg.tenantId) return showSetup();
+    stLoading('Σύνδεση…');
+    const acc = await authInit(cfg);
+    if (!acc){
+      $('#st-folder').textContent = cfg.folder; stShow('st-login');
+      $('#btn-login').onclick = () => { stLoading('Μετάβαση στη σύνδεση Microsoft…'); pca.loginRedirect({scopes:SCOPES, prompt:'select_account'}).catch(stError); };
+      $('#st-edit-cfg').onclick = ev => { ev.preventDefault(); showSetup(); };
+      return;
+    }
+    state.account = acc;
+    await startData(GraphStore({base:GRAPH, folder:cfg.folder, getToken}), 'g:' + cfg.tenantId + ':' + cfg.folder);
+  }catch(e){
+    if (/AADSTS50011|redirect_uri/i.test(e.message || '')) e.hint = 'Το Redirect URI στο Entra πρέπει να είναι ακριβώς: <span class="code">' + esc(REDIRECT_URI) + '</span> (τύπος Single-page application).';
+    if (/AADSTS65001|consent/i.test(e.message || '')) e.hint = 'Χρειάζεται «Grant admin consent» για τα δικαιώματα Files.ReadWrite και User.Read στο Entra.';
+    stShow(null); stError(e);
+    if (state.mode === 'graph' && state.cfg?.clientId) $('#st-err').insertAdjacentHTML('beforeend', '<br><br><button class="btn sm" onclick="location.reload()">Ξανά</button> <button class="btn sm" onclick="showSetup()">Ρυθμίσεις σύνδεσης</button>');
+  }
+}
+function showSetup(){
+  const c = loadCfg();
+  $('#cfg-client').value = c.clientId; $('#cfg-tenant').value = c.tenantId; $('#cfg-folder').value = c.folder;
+  $('#cfg-redirect').textContent = REDIRECT_URI;
+  $('#st-err').classList.add('hidden'); stShow('st-setup');
+  $('#btn-cfg-save').onclick = () => {
+    const v = {clientId:$('#cfg-client').value.trim(), tenantId:$('#cfg-tenant').value.trim(), folder:$('#cfg-folder').value.trim().replace(/^\/+|\/+$/g,'') || 'Βάση Γνώσης'};
+    const guid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!guid.test(v.clientId) || !guid.test(v.tenantId)){ stError({message:'Τα IDs έχουν μορφή xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.'}); return; }
+    localStorage.setItem('kb-config', JSON.stringify(v)); location.reload();
+  };
+}
+
+async function startData(store, src){
+  state.store = store; state.src = src;
+  stLoading('Φόρτωση…');
+  try{ const v = JSON.parse(localStorage.getItem('kb-view') || '{}'); if (v.layout) state.view.layout = v.layout; if (v.sort) state.view.sort = v.sort; }catch{}
+  if (!localStorage.getItem('kb-view') && isPhone()) state.view.layout = 'grid';
+  // 1) show what this device already has, instantly
+  const cs = await idbGet('kv', K('settings')); if (cs) state.settings = Object.assign(structuredClone(DEFAULT_SETTINGS), cs);
+  const cached = await idbScan('entries', K(''));
+  const pend = await idbScan('pending', K(''));
+  for (const [id] of pend) pendingIds.add(id);
+  if (cached.length){ applyEntries(cached.map(([n, v]) => [n, fixEntry(v.entry)])); showApp(); }
+  // 2) then sync with OneDrive
+  setSync('busy');
+  try{
+    if (!cached.length) stLoading('Σύνδεση με OneDrive…');
+    await store.init();
+    await flushPending();
+    await loadSettings();
+    store.ensureReadme().catch(() => {});
+    await syncEntries();
+    await scanInbox();
+    showApp(); setSync('ok');
+  }catch(e){
+    if (!cached.length) throw e;
+    setSync('off');
+    toast(e.offline || !navigator.onLine ? 'Χωρίς σύνδεση: εμφανίζονται όσα υπάρχουν στη συσκευή.' : '⚠️ Συγχρονισμός: ' + e.message, null, 6000);
+  }
+}
+function showApp(){
+  $('#start').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#sort').value = state.view.sort;
+  $('#folder-name').textContent = '📁 ' + state.store.label + (state.account?.username ? ' · ' + state.account.username : '');
+  $('#ios-tip').classList.toggle('hidden', !(isIOS && !isStandalone() && !localStorage.getItem('kb-iostip')));
+  fillSelects(); render();
+}
+function setSync(s){
+  state.offline = s === 'off';
+  const el = $('#sync-ind'); el.classList.toggle('off', s === 'off');
+  el.textContent = s === 'busy' ? '⟳ συγχρονισμός…' : s === 'off' ? '⚠ εκτός σύνδεσης' : pendingIds.size ? '⏳ ' + pendingIds.size + ' σε αναμονή' : '';
+  $('#btn-refresh').title = s === 'ok' ? 'Συγχρονισμένο ' + new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}) : 'Συγχρονισμός με OneDrive';
+}
+$('#ios-tip-x').onclick = () => { localStorage.setItem('kb-iostip', '1'); $('#ios-tip').classList.add('hidden'); };
+
+async function loadSettings(){
+  const t = await state.store.getSettings();
+  if (t){ try{ state.settings = Object.assign(structuredClone(DEFAULT_SETTINGS), JSON.parse(t)); }catch{} }
+  else await state.store.putSettings(JSON.stringify(state.settings, null, 1));
+  idbPut('kv', K('settings'), state.settings);
+}
+async function saveSettings(){ await state.store.putSettings(JSON.stringify(state.settings, null, 1)); idbPut('kv', K('settings'), state.settings); }
+
+/* ---------------- entries: sync / save ---------------- */
+function fixEntry(e){
+  return Object.assign({id:newId(), v:APP_VERSION, title:'', category:'note', brand:'', status:'', tags:[], fields:[], body:'', files:[], links:[], pinned:false, deleted:false, created:nowISO(), updated:nowISO()}, e);
+}
+function applyEntries(pairs){
+  const best = new Map(), idFiles = new Map();
+  for (const [name, e] of pairs){
+    if (!e || !e.id) continue;
+    if (!idFiles.has(e.id)) idFiles.set(e.id, []);
+    idFiles.get(e.id).push(name);
+    const p = best.get(e.id);
+    if (!p || (e.updated || '') > (p.updated || '')) best.set(e.id, e);
+  }
+  // never drop the card being edited, unsent changes, or cards saved a moment ago
+  const now = Date.now();
+  for (const [id, e] of state.entries){
+    const keep = e === state.current || saveTimers.has(id) || pendingIds.has(id) || now - (state.recent.get(id) || 0) < 60000;
+    if (!keep) continue;
+    const r = best.get(id);
+    if (!r || (r.updated || '') <= (e.updated || '')) best.set(id, e);
+  }
+  state.entries = best; state.idFiles = idFiles;
+}
+async function syncEntries(){
+  state.syncing = true;
+  try{
+    const list = await state.store.listEntries();
+    const cache = new Map(await idbScan('entries', K('')));
+    const pairs = [];
+    await pool(list, 6, async it => {
+      const c = cache.get(it.name); let e;
+      if (c && c.ver === it.ver) e = fixEntry(c.entry);
+      else {
+        try{ const raw = JSON.parse(await it.load()); e = fixEntry(raw); idbPut('entries', K(it.name), {ver:it.ver, entry:raw}); }
+        catch(err){ console.warn(it.name, err); if (c) e = fixEntry(c.entry); else return; }
+      }
+      pairs.push([it.name, e]);
+    });
+    const present = new Set(list.map(i => i.name));
+    for (const k of cache.keys()) if (!present.has(k)) idbDel('entries', K(k));
+    applyEntries(pairs);
+    state.lastScan = Date.now();
+  } finally { state.syncing = false; }
+}
+
+const saveTimers = new Map(), saveChains = new Map(), pendingIds = new Set();
+function touch(e){ e.updated = nowISO(); scheduleSave(e); renderSoon(); }
+function scheduleSave(e, ms=700){
+  delete e._new;
+  if (state.current === e) setSaveStatus('saving');
+  clearTimeout(saveTimers.get(e.id)?.t);
+  saveTimers.set(e.id, {e, t:setTimeout(() => { saveTimers.delete(e.id); saveEntry(e); }, ms)});
+}
+function saveEntry(e){
+  const prev = saveChains.get(e.id) || Promise.resolve();
+  const p = prev.then(async () => {
+    const raw = stripPriv(e), text = JSON.stringify(raw, null, 1);
+    // keep a copy on the device first: survives no-signal and app closing
+    await idbPut('pending', K(e.id), text); pendingIds.add(e.id);
+    await idbPut('entries', K(e.id + '.json'), {ver:'local', entry:raw});
+    try{
+      const ver = await state.store.putEntry(e.id + '.json', text);
+      if ((await idbGet('pending', K(e.id))) === text){ await idbDel('pending', K(e.id)); pendingIds.delete(e.id); }
+      await idbPut('entries', K(e.id + '.json'), {ver, entry:raw});
+      state.recent.set(e.id, Date.now());
+      if (!state.idFiles.has(e.id)) state.idFiles.set(e.id, [e.id + '.json']);
+      if (state.current === e) setSaveStatus('saved');
+      if (state.offline) setSync('ok'); else if (!state.syncing) setSync('ok');
+    }catch(err){
+      console.warn(err);
+      if (err.offline || !navigator.onLine){ if (state.current === e) setSaveStatus('offline'); setSync('off'); }
+      else { if (state.current === e) setSaveStatus('error'); toast('⚠️ Αποτυχία αποθήκευσης: ' + err.message, null, 8000); }
+    }
+  });
+  saveChains.set(e.id, p);
+  return p;
+}
+async function flushSaves(){
+  for (const [id, {e, t}] of [...saveTimers.entries()]){ clearTimeout(t); saveTimers.delete(id); saveEntry(e); }
+  await Promise.all([...saveChains.values()]);
+}
+async function flushPending(){
+  const items = await idbScan('pending', K(''));
+  for (const [id, text] of items){
+    const ver = await state.store.putEntry(id + '.json', text);
+    if ((await idbGet('pending', K(id))) === text){ await idbDel('pending', K(id)); pendingIds.delete(id); }
+    await idbPut('entries', K(id + '.json'), {ver, entry:JSON.parse(text)});
+    state.recent.set(id, Date.now());
+  }
+}
+async function retryPending(){
+  if (!pendingIds.size || !state.store) return;
+  try{ await flushPending(); setSync('ok'); if (state.current && !pendingIds.has(state.current.id)) setSaveStatus('saved'); }catch(e){ if (e.offline) setSync('off'); }
+}
+setInterval(retryPending, 20000);
+window.addEventListener('online', () => { retryPending(); refresh(); });
+window.addEventListener('offline', () => setSync('off'));
+function setSaveStatus(s){
+  const el = $('#save-status'); el.classList.toggle('err', s === 'error'); el.classList.toggle('off', s === 'offline');
+  el.textContent = {saving:'Αποθήκευση…', saved:'✓ Αποθηκεύτηκε', error:'⚠ Σφάλμα', offline:'⏳ Στη συσκευή, ανεβαίνει μόλις υπάρξει σύνδεση'}[s] || '';
+}
+window.addEventListener('beforeunload', ev => { if (saveTimers.size){ flushSaves(); ev.preventDefault(); ev.returnValue = ''; } });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushSaves();
+  else if (state.store && Date.now() - state.lastScan > 15000) refresh().catch(console.warn);
+});
+
+/* ---------------- files ---------------- */
+async function blobCached(id, name){
+  const k = K('f/' + id + '/' + name);
+  let b = await idbGet('blobs', k); if (b) return b;
+  b = await state.store.getFile(id, name);
+  idbPut('blobs', k, b);
+  return b;
+}
+async function fileURL(id, name){
+  const key = id + '/' + name;
+  if (state.urlCache.has(key)) return state.urlCache.get(key);
+  const url = URL.createObjectURL(await blobCached(id, name));
+  state.urlCache.set(key, url);
+  return url;
+}
+async function processUpload(file){
+  const type = file.type || typeFromExt(extOf(file.name));
+  const out = {blob:file, type, thumb:null, w:0, h:0};
+  if (!/^image\/(jpeg|png|webp|bmp|avif|heic|heif)$/.test(type)) return out;
+  const url = URL.createObjectURL(file);
+  try{
+    const img = new Image(); img.src = url;
+    try{ await img.decode(); }catch{ return out; }            // e.g. HEIC on Windows: keep the original
+    const W = img.naturalWidth, H = img.naturalHeight; out.w = W; out.h = H;
+    const max = +state.settings.maxSize || 2000, big = Math.max(W, H) > max;
+    const keepPng = type === 'image/png' && file.size < 1.5e6 && !big;
+    if (state.settings.compress && !keepPng && (big || file.size > 900e3 || type !== 'image/jpeg')){
+      const s = big ? max / Math.max(W, H) : 1;
+      const b = await drawToJpeg(img, Math.round(W * s), Math.round(H * s), .85);
+      if (b && (big || b.size < file.size || !isImgType(type))){ out.blob = b; out.type = 'image/jpeg'; out.w = Math.round(W * s); out.h = Math.round(H * s); }
+    }
+    const ts = 400 / Math.max(W, H);
+    if (ts < 1) out.thumb = await drawToJpeg(img, Math.round(W * ts), Math.round(H * ts), .78);
+  } finally { URL.revokeObjectURL(url); }
+  return out;
+}
+function drawToJpeg(img, w, h, q){
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, w, h);
+  return new Promise(r => c.toBlob(r, 'image/jpeg', q));
+}
+const uploading = new Map();   // entry id -> count, shows a placeholder tile
+async function addFilesToEntry(e, files){
+  if (!files.length) return 0;
+  uploading.set(e.id, (uploading.get(e.id) || 0) + files.length);
+  if (state.current === e) renderEdFiles();
+  let n = 0;
+  for (const file of files){
+    try{
+      let orig = file.name || '';
+      if (!orig || /^image\.(png|jpe?g)$/i.test(orig)) orig = 'eikona_' + new Date().toISOString().slice(0,19).replace(/[-:T]/g,'') + '.' + (extOf(orig) || 'jpg');
+      const p = await processUpload(file);
+      const ext = p.type === 'image/jpeg' ? 'jpg' : (extOf(orig) || 'bin');
+      const stored = Date.now().toString(36) + Math.random().toString(36).slice(2,4) + '_' + safeName(baseOf(orig)) + '.' + ext;
+      await state.store.putFile(e.id, stored, p.blob);
+      if (p.blob.size < 8e6) idbPut('blobs', K('f/' + e.id + '/' + stored), p.blob);
+      let thumb = '';
+      if (p.thumb){ thumb = '_t_' + baseOf(stored) + '.jpg'; await state.store.putFile(e.id, thumb, p.thumb); idbPut('blobs', K('f/' + e.id + '/' + thumb), p.thumb); }
+      e.files.push({name:stored, orig, type:p.type, size:p.blob.size, w:p.w, h:p.h, thumb, added:nowISO()});
+      n++; touch(e);
+    }catch(err){
+      console.error(err);
+      toast(err.offline ? '⚠️ Οι φωτογραφίες χρειάζονται σύνδεση για να ανέβουν.' : '⚠️ Δεν ανέβηκε: ' + file.name + ' (' + err.message + ')', null, 6000);
+    }finally{
+      uploading.set(e.id, uploading.get(e.id) - 1);
+      if (state.current === e) renderEdFiles();
+    }
+  }
+  return n;
+}
+async function removeFile(e, i){
+  const f = e.files[i]; if (!f) return;
+  e.files.splice(i, 1); touch(e); renderEdFiles();
+  try{ await state.store.delFile(e.id, f.name); if (f.thumb) await state.store.delFile(e.id, f.thumb); }catch(err){ console.warn(err); }
+}
+async function openAttachment(e, f){
+  toast('Άνοιγμα…', null, 1500);
+  const url = await fileURL(e.id, f.name);
+  const a = document.createElement('a'); a.href = url;
+  if (f.type === 'application/pdf' || isImgType(f.type)) a.target = '_blank'; else a.download = f.orig || f.name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------------- filtering ---------------- */
+function searchText(e){
+  if (e._st && e._stU === e.updated) return e._st;
+  const c = catOf(e.category);
+  e._st = norm([e.title, e.body, c.name, e.brand, e.status, e.tags.join(' '), e.fields.map(f => f.k + ' ' + f.v).join(' '), e.files.map(f => f.orig).join(' ')].join(' \n '));
+  e._stU = e.updated;
+  return e._st;
+}
+function filtered(){
+  const v = state.view;
+  let arr = [...state.entries.values()].filter(e => !e._new || e === state.current);
+  arr = v.nav === 'trash' ? arr.filter(e => e.deleted) : arr.filter(e => !e.deleted);
+  if (v.nav === 'pinned') arr = arr.filter(e => e.pinned);
+  if (v.nav === 'cat') arr = arr.filter(e => e.category === v.value);
+  if (v.nav === 'brand') arr = arr.filter(e => e.brand === v.value);
+  if (v.nav === 'tag') arr = arr.filter(e => e.tags.includes(v.value));
+  const toks = norm(v.q).split(/\s+/).filter(Boolean);
+  if (toks.length) arr = arr.filter(e => { const s = searchText(e); return toks.every(t => s.includes(t)); });
+  const k = v.sort;
+  arr.sort((a, b) => {
+    if (v.nav !== 'trash' && a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+    if (k === 'title') return (a.title || '').localeCompare(b.title || '', 'el');
+    return (b[k] || '').localeCompare(a[k] || '');
+  });
+  return arr;
+}
+
+/* ---------------- render: sidebar ---------------- */
+function render(){ renderSide(); renderMain(); }
+const renderSoon = debounce(render, 350);
+
+function renderSide(){
+  const live = [...state.entries.values()].filter(e => !e.deleted && !e._new);
+  const v = state.view;
+  const act = (nav, val) => v.nav === nav && (val === undefined || v.value === val) ? ' active' : '';
+  const item = (nav, val, ic, lbl, cnt, badge) =>
+    `<button class="nav-item${act(nav, val)}" data-nav="${nav}" data-val="${esc(val ?? '')}"><span class="ic">${ic}</span><span class="lbl">${esc(lbl)}</span>${badge ? `<span class="badge">${badge}</span>` : `<span class="cnt">${cnt || ''}</span>`}</button>`;
+  let h = item('all', undefined, '🗂️', 'Όλες οι καρτέλες', live.length);
+  h += item('pinned', undefined, '⭐', 'Αγαπημένα', live.filter(e => e.pinned).length);
+  h += item('inbox', undefined, '📥', 'Εισερχόμενα', '', state.inbox.length || '');
+  h += `<div class="nav-sec">Κατηγορίες</div>`;
+  for (const c of state.settings.categories) h += item('cat', c.id, c.icon, c.name, live.filter(e => e.category === c.id).length);
+  const brands = state.settings.brands.filter(b => b);
+  if (brands.length){ h += `<div class="nav-sec">Brands</div>`; for (const b of brands) h += item('brand', b, '🏷️', b, live.filter(e => e.brand === b).length); }
+  const tc = new Map(); live.forEach(e => e.tags.forEach(t => tc.set(t, (tc.get(t) || 0) + 1)));
+  const tags = [...tc.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40);
+  if (tags.length) h += `<div class="nav-sec">Ετικέτες</div><div class="tagcloud">` +
+    tags.map(([t, n]) => `<button class="chip${act('tag', t)}" data-nav="tag" data-val="${esc(t)}">#${esc(t)} <span style="opacity:.6">${n}</span></button>`).join('') + `</div>`;
+  $('#nav').innerHTML = h;
+  $('#cnt-trash').textContent = [...state.entries.values()].filter(e => e.deleted).length || '';
+  $('.side-foot [data-nav=trash]').classList.toggle('active', v.nav === 'trash');
+  $('#dl-tags').innerHTML = [...tc.keys()].map(t => `<option value="${esc(t)}">`).join('');
+  const keys = new Set(); state.settings.categories.forEach(c => c.fields.forEach(f => keys.add(f)));
+  live.forEach(e => e.fields.forEach(f => f.k && keys.add(f.k)));
+  $('#dl-keys').innerHTML = [...keys].map(k => `<option value="${esc(k)}">`).join('');
+}
+function navTo(nav, value){
+  state.view.nav = nav; state.view.value = value ?? null;
+  document.body.classList.remove('nav-open');
+  render();
+  if (nav === 'inbox') scanInbox().then(render).catch(e => toast('⚠️ ' + e.message));
+  $('#content').scrollTop = 0;
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-nav]'); if (b) navTo(b.dataset.nav, b.dataset.val || null); });
+$('#menu-btn').onclick = () => document.body.classList.add('nav-open');
+$('#navshade').onclick = () => document.body.classList.remove('nav-open');
+
+/* ---------------- render: main ---------------- */
+function viewTitle(){
+  const v = state.view;
+  if (v.nav === 'all') return isPhone() ? 'Όλες' : 'Όλες οι καρτέλες';
+  if (v.nav === 'pinned') return '⭐ Αγαπημένα';
+  if (v.nav === 'trash') return '🗑️ Κάδος';
+  if (v.nav === 'inbox') return '📥 Εισερχόμενα';
+  if (v.nav === 'cat'){ const c = catOf(v.value); return c.icon + ' ' + c.name; }
+  if (v.nav === 'brand') return '🏷️ ' + v.value;
+  if (v.nav === 'tag') return '#' + v.value;
+  return '';
+}
+function renderMain(){
+  $('#view-title').textContent = viewTitle();
+  $('#btn-layout').textContent = state.view.layout === 'grid' ? '☰' : '▦';
+  const v = state.view;
+  $('#quick').classList.toggle('hidden', v.nav === 'trash' || v.nav === 'inbox');
+  if (v.nav === 'cat') $('#quick-cat').value = v.value;
+  if (v.nav === 'inbox') return renderInbox();
+  const list = filtered(), c = $('#content');
+  if (!list.length){
+    c.innerHTML = v.q ? `<div class="empty"><div class="big">🔍</div>Δεν βρέθηκε τίποτα για «${esc(v.q)}».</div>`
+      : v.nav === 'trash' ? `<div class="empty"><div class="big">🗑️</div>Ο κάδος είναι άδειος.</div>`
+      : `<div class="empty"><div class="big">📝</div>Δεν υπάρχουν ακόμη καρτέλες εδώ.<br><br>${isPhone() ? 'Πατήστε <b>＋</b> για νέα καρτέλα ή <b>📷</b> για να φωτογραφίσετε κάτι.' : 'Πατήστε <b>＋ Νέα καρτέλα</b>, γράψτε στη γρήγορη σημείωση<br>ή σύρετε μια φωτογραφία σε αυτό το παράθυρο.'}</div>`;
+    return;
+  }
+  c.innerHTML = v.layout === 'grid' ? `<div class="grid">${list.map(cardHTML).join('')}</div>`
+    : `<table class="list"><thead><tr><th></th><th>Τίτλος</th><th class="hide-m">Κατηγορία</th><th class="hide-m">Brand</th><th class="hide-m">Κατάσταση</th><th class="hide-m">Ετικέτες</th><th class="hide-m">Ενημέρωση</th></tr></thead><tbody>${list.map(rowHTML).join('')}</tbody></table>`;
+  observeThumbs(c);
+}
+const coverOf = e => e.files.find(f => isImgType(f.type));
+const snippet = e => e.body ? e.body.slice(0, 220) : e.fields.filter(f => f.v).slice(0, 3).map(f => f.k + ': ' + f.v).join(' · ');
+function thumbHTML(e, icon){ const cv = coverOf(e); return cv ? `<img data-lazy="${esc(e.id)}" data-name="${esc(cv.thumb || cv.name)}" alt="">` : icon; }
+function cardHTML(e){
+  const c = catOf(e.category), sn = snippet(e);
+  return `<div class="card" data-open="${esc(e.id)}">
+    <div class="thumb">${thumbHTML(e, c.icon)}</div>
+    <div class="cb">
+      <div class="ctitle">${e.pinned ? '<span class="pin">★</span> ' : ''}${esc(e.title || '(χωρίς τίτλο)')}</div>
+      <div class="cmeta"><span class="chip cat">${c.icon} ${esc(c.name)}</span>${e.brand ? `<span class="chip brand">${esc(e.brand)}</span>` : ''}${e.status ? `<span class="chip status">${esc(e.status)}</span>` : ''}</div>
+      ${sn ? `<div class="csnip">${esc(sn)}</div>` : ''}
+      ${e.tags.length ? `<div class="ctags">${e.tags.map(t => '#' + esc(t)).join(' ')}</div>` : ''}
+      <div class="cdate">${fmtDate(e.updated)}${e.files.length ? ' · 📎 ' + e.files.length : ''}${pendingIds.has(e.id) ? ' · ⏳' : ''}</div>
+    </div></div>`;
+}
+function rowHTML(e){
+  const c = catOf(e.category);
+  return `<tr class="row" data-open="${esc(e.id)}"><td><div class="lt">${thumbHTML(e, c.icon)}</div></td>
+    <td><b>${e.pinned ? '<span style="color:var(--star)">★</span> ' : ''}${esc(e.title || '(χωρίς τίτλο)')}</b><div class="muted lsnip">${esc(snippet(e))}</div></td>
+    <td class="hide-m">${c.icon} ${esc(c.name)}</td><td class="hide-m">${esc(e.brand)}</td><td class="hide-m">${esc(e.status)}</td>
+    <td class="ctags hide-m">${e.tags.map(t => '#' + esc(t)).join(' ')}</td><td class="muted hide-m">${fmtDate(e.updated)}</td></tr>`;
+}
+const thumbObserver = new IntersectionObserver(entries => {
+  for (const en of entries){
+    if (!en.isIntersecting) continue;
+    const img = en.target; thumbObserver.unobserve(img);
+    fileURL(img.dataset.lazy, img.dataset.name).then(u => img.src = u).catch(() => { img.replaceWith(document.createTextNode('🖼️')); });
+  }
+}, {rootMargin:'400px'});
+function observeThumbs(root){ $$('img[data-lazy]', root).forEach(i => thumbObserver.observe(i)); }
+document.addEventListener('click', ev => { const el = ev.target.closest('[data-open]'); if (el) openEditor(el.dataset.open); });
+
+/* ---------------- inbox ---------------- */
+async function scanInbox(){
+  const out = await state.store.listInbox();
+  out.sort((a, b) => a.name.localeCompare(b.name));
+  state.inbox = out;
+  for (const n of [...state.inboxSel]) if (!out.some(o => o.name === n)) state.inboxSel.delete(n);
+}
+function renderInbox(){
+  const c = $('#content'), sel = state.inboxSel;
+  let h = `<div class="inbox-help">📥 Ό,τι μπαίνει στον φάκελο <b>${esc(state.store.label)} › ${INBOX_DIR}</b> του OneDrive (π.χ. σκαναρισμένα, αρχεία από email, φωτογραφίες) εμφανίζεται εδώ για να το βάλετε σε καρτέλα.${isPhone() ? '' : ' Μπορείτε και να σύρετε αρχεία σε αυτό το παράθυρο.'}</div>`;
+  if (!state.inbox.length){ c.innerHTML = h + `<div class="empty"><div class="big">📥</div>Τα εισερχόμενα είναι άδεια.</div>`; return; }
+  h += `<div class="inbox-bar">
+    <button class="btn sm" id="ib-all">${sel.size === state.inbox.length ? 'Καμία επιλογή' : 'Επιλογή όλων'}</button>
+    <span class="muted">${sel.size}/${state.inbox.length}</span><span class="spacer"></span>
+    <button class="btn sm primary" id="ib-new" ${sel.size ? '' : 'disabled'}>＋ Νέα καρτέλα</button>
+    <button class="btn sm" id="ib-each" ${sel.size ? '' : 'disabled'}>Μία ανά αρχείο</button>
+    <button class="btn sm" id="ib-add" ${sel.size ? '' : 'disabled'}>Σε υπάρχουσα…</button>
+    <button class="btn sm danger" id="ib-del" ${sel.size ? '' : 'disabled'}>Διαγραφή</button></div>`;
+  h += `<div class="igrid">${state.inbox.map(it => {
+    const img = isImgType(it.type) || /^image\//.test(it.type || '');
+    return `<div class="itile${sel.has(it.name) ? ' sel' : ''}" data-ib="${esc(it.name)}"><input type="checkbox" ${sel.has(it.name) ? 'checked' : ''} tabindex="-1">
+      <div class="im">${it.thumbUrl ? `<img src="${esc(it.thumbUrl)}" alt="" loading="lazy">` : img ? `<img data-ibimg="${esc(it.name)}" alt="">` : esc((extOf(it.name) || '?').toUpperCase())}</div>
+      <div class="nm" title="${esc(it.name)}">${esc(it.name)}</div></div>`;
+  }).join('')}</div>`;
+  c.innerHTML = h;
+  $$('img[data-ibimg]', c).forEach(async img => {
+    const it = state.inbox.find(i => i.name === img.dataset.ibimg); if (!it) return;
+    try{ const k = 'inbox/' + it.name; if (!state.urlCache.has(k)) state.urlCache.set(k, URL.createObjectURL(await it.load())); img.src = state.urlCache.get(k); }catch{}
+  });
+  $$('[data-ib]', c).forEach(t => t.onclick = () => { const n = t.dataset.ib; sel.has(n) ? sel.delete(n) : sel.add(n); renderInbox(); });
+  $('#ib-all').onclick = () => { if (sel.size === state.inbox.length) sel.clear(); else state.inbox.forEach(i => sel.add(i.name)); renderInbox(); };
+  $('#ib-new').onclick = () => inboxAction('new');
+  $('#ib-each').onclick = () => inboxAction('each');
+  $('#ib-add').onclick = () => inboxAction('add');
+  $('#ib-del').onclick = () => inboxAction('del');
+}
+async function inboxAction(kind){
+  const items = state.inbox.filter(i => state.inboxSel.has(i.name)); if (!items.length) return;
+  try{
+    if (kind === 'del'){
+      if (!confirm(`Διαγραφή ${items.length} αρχείων από τα Εισερχόμενα;`)) return;
+      for (const it of items) await state.store.delInbox(it.name);
+    } else {
+      let target = null;
+      if (kind === 'add'){ const id = await pickEntry('Προσθήκη σε καρτέλα'); if (!id) return; target = state.entries.get(id); }
+      const groups = kind === 'each' ? items.map(i => [i]) : [items];
+      toast('Αρχειοθέτηση…', null, 60000);
+      for (const g of groups){
+        const e = target || createEntry({category: kind === 'each' ? 'product' : undefined});
+        const files = []; for (const it of g){ try{ files.push(await it.load()); }catch(err){ console.warn(err); } }
+        const n = await addFilesToEntry(e, files);
+        if (n === files.length) for (const it of g) await state.store.delInbox(it.name);
+        if (kind !== 'each') target = e;
+      }
+      toast(kind === 'each' ? `Δημιουργήθηκαν ${groups.length} καρτέλες.` : '✓ Αρχειοθετήθηκαν.');
+      if (kind !== 'each' && target) openEditor(target.id);
+    }
+  }catch(e){ toast('⚠️ ' + e.message, null, 6000); }
+  state.inboxSel.clear(); await scanInbox().catch(() => {}); render();
+}
+
+/* ---------------- editor ---------------- */
+function createEntry(opts={}){
+  const v = state.view;
+  const category = opts.category || (v.nav === 'cat' ? v.value : 'note');
+  const e = fixEntry({title:opts.title || '', body:opts.body || '', category, brand: opts.brand ?? (v.nav === 'brand' ? v.value : ''), tags: v.nav === 'tag' ? [v.value] : []});
+  e.fields = catOf(category).fields.map(k => ({k, v:''}));
+  state.entries.set(e.id, e);
+  return e;
+}
+function newEntry(opts){
+  const e = createEntry(opts); e._new = true; e._fresh = true; openEditor(e.id);
+  if (!opts?.noFocus && !isPhone()) setTimeout(() => $('#ed-title').focus(), 30);
+  return e;
+}
+const isEmptyEntry = e => !e.title.trim() && !e.body.trim() && !e.files.length && !e.tags.length && !e.links.length && e.fields.every(f => !String(f.v).trim()) && !uploading.get(e.id);
+
+async function openEditor(id){
+  if (state.current && state.current.id !== id) await closeEditor(true, true);
+  const e = state.entries.get(id); if (!e) return;
+  state.current = e;
+  $('#backdrop').classList.remove('hidden'); $('#drawer').classList.remove('hidden');
+  fillSelects();
+  $('#ed-cat').value = e.category; $('#ed-brand').value = e.brand; $('#ed-status').value = e.status;
+  $('#ed-title').value = e.title; $('#ed-body').value = e.body;
+  $('#trash-banner').classList.toggle('hidden', !e.deleted);
+  $('#ed-del').classList.toggle('hidden', e.deleted);
+  $('#drop-hint').classList.toggle('hidden', isPhone());
+  setSaveStatus(pendingIds.has(e.id) ? 'offline' : ''); renderPin(); renderEdTags(); renderEdFiles(); renderEdFields(); renderEdLinks(); renderEdMeta();
+  $('.ed-body').scrollTop = 0;
+  if (isPhone() && !history.state?.ed) history.pushState({ed:1}, '');   // phone "back" closes the card
+}
+async function closeEditor(silent, keepHistory){
+  const e = state.current; if (!e) return;
+  if (isEmptyEntry(e) && (e._new || e._fresh)){
+    clearTimeout(saveTimers.get(e.id)?.t); saveTimers.delete(e.id);
+    await (saveChains.get(e.id) || Promise.resolve());
+    state.entries.delete(e.id);
+    if (!e._new){ for (const n of state.idFiles.get(e.id) || [e.id + '.json']) state.store.delEntry(n).catch(() => {}); idbDel('entries', K(e.id + '.json')); idbDel('pending', K(e.id)); pendingIds.delete(e.id); }
+    state.idFiles.delete(e.id);
+  }
+  state.current = null;
+  $('#backdrop').classList.add('hidden'); $('#drawer').classList.add('hidden');
+  if (!keepHistory && history.state?.ed) history.back();
+  if (!silent) render();
+  flushSaves();
+}
+window.addEventListener('popstate', () => { if (state.current && !history.state?.ed){ closeEditor(); } });
+
+function fillSelects(){
+  const cats = state.settings.categories.map(c => `<option value="${esc(c.id)}">${c.icon} ${esc(c.name)}</option>`).join('');
+  const cur = state.current;
+  $('#ed-cat').innerHTML = cats + (cur && !state.settings.categories.some(c => c.id === cur.category) ? `<option value="${esc(cur.category)}">${esc(cur.category)}</option>` : '');
+  const qc = $('#quick-cat'), qv = qc.value; qc.innerHTML = cats; qc.value = qv || 'note'; if (!qc.value) qc.selectedIndex = 0;
+  const brands = [...state.settings.brands]; if (cur && cur.brand && !brands.includes(cur.brand)) brands.push(cur.brand);
+  $('#ed-brand').innerHTML = `<option value="">— Brand —</option>` + brands.map(b => `<option>${esc(b)}</option>`).join('');
+  const sts = [...state.settings.statuses]; if (cur && cur.status && !sts.includes(cur.status)) sts.push(cur.status);
+  $('#ed-status').innerHTML = `<option value="">— Κατάσταση —</option>` + sts.map(b => `<option>${esc(b)}</option>`).join('');
+}
+function renderPin(){ const b = $('#ed-pin'), p = state.current?.pinned; b.textContent = p ? '★' : '☆'; b.style.color = p ? 'var(--star)' : ''; }
+function renderEdMeta(){ const e = state.current; $('#ed-meta').textContent = `Δημιουργήθηκε ${fmtDT(e.created)} · Τελευταία αλλαγή ${fmtDT(e.updated)}`; }
+
+$('#ed-title').addEventListener('input', ev => { const e = state.current; e.title = ev.target.value; touch(e); });
+$('#ed-title').addEventListener('keydown', ev => { if (ev.key === 'Enter'){ ev.preventDefault(); $('#tag-in')?.focus(); } });
+$('#ed-body').addEventListener('input', ev => { const e = state.current; e.body = ev.target.value; touch(e); });
+$('#ed-brand').addEventListener('change', ev => { const e = state.current; e.brand = ev.target.value; touch(e); });
+$('#ed-status').addEventListener('change', ev => { const e = state.current; e.status = ev.target.value; touch(e); });
+$('#ed-cat').addEventListener('change', ev => {
+  const e = state.current; e.category = ev.target.value;
+  e.fields = e.fields.filter(f => String(f.v).trim());
+  for (const k of catOf(e.category).fields) if (!e.fields.some(f => f.k === k)) e.fields.push({k, v:''});
+  renderEdFields(); touch(e);
+});
+$('#ed-pin').onclick = () => { const e = state.current; e.pinned = !e.pinned; renderPin(); touch(e); };
+$('#ed-close').onclick = () => closeEditor();
+$('#backdrop').onclick = () => closeEditor();
+$('#ed-del').onclick = () => {
+  const e = state.current; e.deleted = true; touch(e); closeEditor();
+  toast('Μεταφέρθηκε στον κάδο.', {label:'Αναίρεση', fn:() => { e.deleted = false; touch(e); }});
+};
+$('#ed-restore').onclick = () => { const e = state.current; e.deleted = false; touch(e); closeEditor(); toast('Η καρτέλα επανήλθε.'); };
+$('#ed-purge').onclick = async () => {
+  const e = state.current;
+  if (!confirm('Οριστική διαγραφή της καρτέλας και όλων των αρχείων της; (Θα υπάρχει μόνο στον κάδο του OneDrive.)')) return;
+  try{ await purgeEntry(e); }catch(err){ toast('⚠️ ' + err.message, null, 6000); return; }
+  state.current = null; $('#backdrop').classList.add('hidden'); $('#drawer').classList.add('hidden');
+  if (history.state?.ed) history.back();
+  render();
+};
+async function purgeEntry(e){
+  clearTimeout(saveTimers.get(e.id)?.t); saveTimers.delete(e.id);
+  await (saveChains.get(e.id) || Promise.resolve());
+  for (const n of state.idFiles.get(e.id) || [e.id + '.json']) await state.store.delEntry(n);
+  await state.store.delFileDir(e.id);
+  idbDel('entries', K(e.id + '.json')); idbDel('pending', K(e.id)); pendingIds.delete(e.id);
+  for (const o of state.entries.values()) if (o.links.includes(e.id)){ o.links = o.links.filter(x => x !== e.id); scheduleSave(o, 50); }
+  state.entries.delete(e.id); state.idFiles.delete(e.id);
+}
+
+/* tags */
+function renderEdTags(){
+  const e = state.current, box = $('#ed-tags');
+  box.innerHTML = e.tags.map((t, i) => `<span class="chip">#${esc(t)}<button data-rt="${i}" title="Αφαίρεση">✕</button></span>`).join('') +
+    `<input id="tag-in" list="dl-tags" placeholder="${e.tags.length ? '' : '🏷️ Ετικέτες (Enter μετά από κάθε μία)'}" enterkeyhint="done" autocapitalize="off">`;
+  const inp = $('#tag-in');
+  const add = () => { const parts = inp.value.split(',').map(s => s.trim().replace(/^#/, '')).filter(Boolean); inp.value = ''; if (!parts.length) return;
+    for (const p of parts) if (!e.tags.includes(p)) e.tags.push(p); touch(e); renderEdTags(); $('#tag-in').focus(); };
+  inp.onkeydown = ev => {
+    if (ev.key === 'Enter' || ev.key === ','){ ev.preventDefault(); add(); }
+    else if (ev.key === 'Backspace' && !inp.value && e.tags.length){ e.tags.pop(); touch(e); renderEdTags(); $('#tag-in').focus(); }
+  };
+  inp.oninput = () => { if (inp.value.includes(',')) add(); };   // mobile keyboards don't always send key events
+  inp.onblur = () => { if (inp.value.trim()) add(); };
+  $$('[data-rt]', box).forEach(b => b.onclick = () => { e.tags.splice(+b.dataset.rt, 1); touch(e); renderEdTags(); });
+}
+
+/* files */
+function renderEdFiles(){
+  const e = state.current; if (!e) return;
+  const box = $('#ed-files'), firstImg = e.files.findIndex(f => isImgType(f.type)), up = uploading.get(e.id) || 0;
+  box.innerHTML = e.files.map((f, i) => isImgType(f.type)
+    ? `<div class="ftile${i === firstImg ? ' cover' : ''}" data-fi="${i}" title="${esc(f.orig)}"><img data-lazy="${esc(e.id)}" data-name="${esc(f.thumb || f.name)}" alt="">
+        <div class="fact">${i === firstImg ? '' : `<button data-fa="cover" title="Ορισμός ως εξώφυλλο">★</button>`}<button data-fa="del" title="Αφαίρεση">✕</button></div></div>`
+    : `<div class="ftile doc" data-fi="${i}" title="${esc(f.orig)}"><div class="ext">${esc((extOf(f.orig || f.name) || 'αρχείο').toUpperCase())}</div><div class="dn">${esc(f.orig)}</div>
+        <div class="fact"><button data-fa="del" title="Αφαίρεση">✕</button></div></div>`
+  ).join('')
+  + Array.from({length:up}, () => `<div class="ftile upl"><span class="spin"></span>Ανέβασμα…</div>`).join('')
+  + (e.deleted ? '' : `<div class="ftile addtile camtile" id="add-cam"><b>📷</b>Κάμερα</div><div class="ftile addtile" id="add-file"><b>＋</b>${isPhone() ? 'Φωτο / αρχείο' : 'Φωτογραφία<br>ή αρχείο'}</div>`);
+  observeThumbs(box);
+  if (!e.deleted){ $('#add-file').onclick = () => $('#file-in').click(); $('#add-cam').onclick = () => { camTarget = 'editor'; $('#cam-in').click(); }; }
+  $$('[data-fi]', box).forEach(t => t.onclick = ev => {
+    const i = +t.dataset.fi, f = e.files[i], act = ev.target.closest('[data-fa]')?.dataset.fa;
+    if (act === 'del'){ ev.stopPropagation(); if (confirm('Αφαίρεση του «' + f.orig + '»;')) removeFile(e, i); return; }
+    if (act === 'cover'){ ev.stopPropagation(); e.files.splice(i, 1); e.files.unshift(f); touch(e); renderEdFiles(); return; }
+    if (isImgType(f.type)) openLightbox(e, f.name); else openAttachment(e, f).catch(err => toast('⚠️ ' + err.message));
+  });
+}
+$('#file-in').addEventListener('change', async ev => { const files = [...ev.target.files]; ev.target.value = ''; if (state.current) await addFilesToEntry(state.current, files); });
+let camTarget = 'new';
+$('#cam-in').addEventListener('change', async ev => {
+  const files = [...ev.target.files]; ev.target.value = ''; if (!files.length) return;
+  if (camTarget === 'editor' && state.current) await addFilesToEntry(state.current, files);
+  else { const e = newEntry({category: state.view.nav === 'cat' ? state.view.value : 'product', noFocus:true}); await addFilesToEntry(e, files); }
+});
+
+/* fields */
+const linkOf = v => { v = String(v).trim(); if (/^https?:\/\//i.test(v)) return v; if (/^www\./i.test(v)) return 'https://' + v;
+  if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v)) return 'mailto:' + v; if (/^\+?[\d\s\-()]{8,}$/.test(v)) return 'tel:' + v.replace(/[^\d+]/g, ''); return null; };
+function renderEdFields(){
+  const e = state.current, box = $('#ed-fields');
+  if (!e.fields.length){ box.innerHTML = `<div class="muted" style="font-size:13px">Χωρίς πεδία. Πατήστε «＋ Πεδίο» για να προσθέσετε π.χ. τιμή, κωδικό, σύνθεση.</div>`; return; }
+  box.innerHTML = e.fields.map((f, i) => `<div class="frow" data-i="${i}">
+    <input class="inp fk" list="dl-keys" value="${esc(f.k)}" placeholder="Πεδίο" enterkeyhint="next">
+    <input class="inp fv" value="${esc(f.v)}" placeholder="Τιμή" enterkeyhint="next">
+    <button class="icon-btn ficon fo ${linkOf(f.v) ? '' : 'hide'}" title="Άνοιγμα / κλήση / email">↗</button>
+    <button class="icon-btn ficon fd" title="Αφαίρεση πεδίου">✕</button></div>`).join('');
+}
+$('#ed-fields').addEventListener('input', ev => {
+  const row = ev.target.closest('.frow'); if (!row) return;
+  const e = state.current, f = e.fields[+row.dataset.i];
+  if (ev.target.classList.contains('fk')) f.k = ev.target.value;
+  else { f.v = ev.target.value; $('.fo', row).classList.toggle('hide', !linkOf(f.v)); }
+  touch(e);
+});
+$('#ed-fields').addEventListener('click', ev => {
+  const row = ev.target.closest('.frow'); if (!row) return;
+  const e = state.current, i = +row.dataset.i;
+  if (ev.target.closest('.fd')){ e.fields.splice(i, 1); renderEdFields(); touch(e); }
+  if (ev.target.closest('.fo')){ const l = linkOf(e.fields[i].v); if (l) window.open(l, '_blank'); }
+});
+$('#ed-fields').addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter') return;
+  const row = ev.target.closest('.frow'); if (!row) return; ev.preventDefault();
+  const e = state.current, i = +row.dataset.i;
+  if (ev.target.classList.contains('fk')) return $('.fv', row).focus();
+  if (i === e.fields.length - 1){ e.fields.push({k:'', v:''}); renderEdFields(); $$('#ed-fields .fk').at(-1).focus(); }
+  else $$('#ed-fields .fv')[i + 1].focus();
+});
+$('#ed-addf').onclick = () => { const e = state.current; e.fields.push({k:'', v:''}); renderEdFields(); $$('#ed-fields .fk').at(-1).focus(); };
+$('#ed-tpl').onclick = () => { const e = state.current; let n = 0; for (const k of catOf(e.category).fields) if (!e.fields.some(f => f.k === k)){ e.fields.push({k, v:''}); n++; }
+  renderEdFields(); if (n) touch(e); else toast('Όλα τα πεδία της κατηγορίας υπάρχουν ήδη.'); };
+
+/* links */
+function linkChip(o, removable){
+  const c = catOf(o.category);
+  return `<span class="lchip" data-go="${esc(o.id)}">${c.icon} ${esc(o.title || '(χωρίς τίτλο)')}${o.deleted ? ' <span class="muted">(κάδος)</span>' : ''}${removable ? `<button data-rl="${esc(o.id)}" title="Αφαίρεση σύνδεσης">✕</button>` : ''}</span>`;
+}
+function renderEdLinks(){
+  const e = state.current;
+  const linked = e.links.map(id => state.entries.get(id)).filter(Boolean);
+  $('#ed-links').innerHTML = linked.length ? linked.map(o => linkChip(o, true)).join('') : `<span class="muted" style="font-size:13px">Συνδέστε π.χ. ένα προϊόν με τον προμηθευτή ή το ύφασμά του.</span>`;
+  const back = [...state.entries.values()].filter(o => o.links.includes(e.id) && !e.links.includes(o.id));
+  $('#ed-back-wrap').classList.toggle('hidden', !back.length);
+  $('#ed-back').innerHTML = back.map(o => linkChip(o, false)).join('');
+}
+$('#drawer').addEventListener('click', ev => {
+  const rl = ev.target.closest('[data-rl]');
+  if (rl){ ev.stopPropagation(); const e = state.current; e.links = e.links.filter(x => x !== rl.dataset.rl); touch(e); renderEdLinks(); return; }
+  const go = ev.target.closest('[data-go]'); if (go) openEditor(go.dataset.go);
+});
+$('#ed-addlink').onclick = async () => {
+  const e = state.current; const id = await pickEntry('Σύνδεση με καρτέλα', [e.id, ...e.links]);
+  if (id && state.current === e){ e.links.push(id); touch(e); renderEdLinks(); }
+};
+
+/* print */
+$('#ed-print').onclick = async () => {
+  const e = state.current; const c = catOf(e.category);
+  toast('Προετοιμασία…', null, 2000);
+  const urls = await Promise.all(e.files.filter(f => isImgType(f.type)).map(f => fileURL(e.id, f.name).catch(() => null)));
+  const p = $('#print');
+  p.innerHTML = `<h1>${esc(e.title || '(χωρίς τίτλο)')}</h1>
+    <div>${c.icon} ${esc(c.name)}${e.brand ? ' · ' + esc(e.brand) : ''}${e.status ? ' · ' + esc(e.status) : ''}${e.tags.length ? ' · ' + e.tags.map(t => '#' + esc(t)).join(' ') : ''}</div>
+    ${e.fields.some(f => f.v) ? `<table>${e.fields.filter(f => f.v).map(f => `<tr><td><b>${esc(f.k)}</b></td><td>${esc(f.v)}</td></tr>`).join('')}</table>` : ''}
+    ${e.body ? `<pre>${esc(e.body)}</pre>` : ''}
+    <div class="pimgs">${urls.filter(Boolean).map(u => `<img src="${u}">`).join('')}</div>
+    <p style="color:#777;font-size:9pt;margin-top:14pt">Βάση Γνώσης · Mesiaris Group · ${fmtDT(nowISO())}</p>`;
+  await Promise.all($$('img', p).map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  window.print();
+};
+
+/* ---------------- lightbox (swipe on phone) ---------------- */
+const lb = {e:null, items:[], i:0};
+function openLightbox(e, name){
+  lb.e = e; lb.items = e.files.filter(f => isImgType(f.type)); lb.i = Math.max(0, lb.items.findIndex(f => f.name === name));
+  $('#lb-img').removeAttribute('src'); $('#lightbox').classList.remove('hidden'); showLb();
+}
+async function showLb(){
+  const f = lb.items[lb.i]; if (!f) return;
+  $('#lb-cap').textContent = `${f.orig}  ·  ${lb.i + 1} / ${lb.items.length}`;
+  $('#lb-prev').classList.toggle('hidden', lb.items.length < 2); $('#lb-next').classList.toggle('hidden', lb.items.length < 2);
+  if (f.thumb) fileURL(lb.e.id, f.thumb).then(u => { if (!$('#lb-img').src) $('#lb-img').src = u; }).catch(() => {});
+  try{ $('#lb-img').src = await fileURL(lb.e.id, f.name); }catch(err){ toast('⚠️ ' + err.message); }
+}
+const lbMove = d => { lb.i = (lb.i + d + lb.items.length) % lb.items.length; $('#lb-img').removeAttribute('src'); showLb(); };
+const lbClose = () => $('#lightbox').classList.add('hidden');
+$('#lb-prev').onclick = () => lbMove(-1); $('#lb-next').onclick = () => lbMove(1); $('#lb-close').onclick = lbClose;
+$('#lightbox').onclick = ev => { if (ev.target.id === 'lightbox') lbClose(); };
+$('#lb-dl').onclick = async () => { const f = lb.items[lb.i]; const a = document.createElement('a'); a.href = await fileURL(lb.e.id, f.name); a.download = f.orig || f.name; a.click(); };
+let tx0 = null, ty0 = null;
+$('#lightbox').addEventListener('touchstart', ev => { tx0 = ev.touches[0].clientX; ty0 = ev.touches[0].clientY; }, {passive:true});
+$('#lightbox').addEventListener('touchend', ev => {
+  if (tx0 === null) return; const dx = ev.changedTouches[0].clientX - tx0, dy = ev.changedTouches[0].clientY - ty0; tx0 = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) && lb.items.length > 1) lbMove(dx < 0 ? 1 : -1);
+  else if (dy > 90 && Math.abs(dy) > Math.abs(dx)) lbClose();
+}, {passive:true});
+
+/* ---------------- modals ---------------- */
+function modal({title, body, footer, onMount, wide}){
+  const w = document.createElement('div'); w.className = 'modal-wrap';
+  w.innerHTML = `<div class="modal" style="${wide ? 'width:min(860px,100%)' : ''}"><header>${esc(title)}<span class="spacer"></span><button class="icon-btn" data-x>✕</button></header><div class="mb">${body}</div>${footer ? `<footer>${footer}</footer>` : ''}</div>`;
+  $('#modal-root').appendChild(w);
+  const close = () => w.remove();
+  w.querySelector('[data-x]').onclick = () => { close(); w.onclose?.(); };
+  w.addEventListener('mousedown', ev => { if (ev.target === w){ close(); w.onclose?.(); } });
+  onMount?.(w, close);
+  return w;
+}
+function pickEntry(title, exclude=[]){
+  return new Promise(res => {
+    let done = false; const finish = v => { if (!done){ done = true; res(v); } };
+    const w = modal({title, body:`<input class="inp" style="width:100%" id="pk-q" type="search" placeholder="Αναζήτηση καρτέλας…" autocomplete="off"><div class="pick-list" id="pk-list"></div>`,
+      onMount:(w, close) => {
+        const draw = () => {
+          const toks = norm($('#pk-q', w).value).split(/\s+/).filter(Boolean);
+          const list = [...state.entries.values()].filter(e => !e.deleted && !e._new && !exclude.includes(e.id) && toks.every(t => searchText(e).includes(t)))
+            .sort((a, b) => (b.updated || '').localeCompare(a.updated || '')).slice(0, 60);
+          $('#pk-list', w).innerHTML = list.length ? list.map(e => { const c = catOf(e.category);
+            return `<div class="pick-item" data-pk="${esc(e.id)}"><span style="font-size:20px">${c.icon}</span><div><b>${esc(e.title || '(χωρίς τίτλο)')}</b><div class="muted" style="font-size:12px">${esc(c.name)}${e.brand ? ' · ' + esc(e.brand) : ''} · ${fmtDate(e.updated)}</div></div></div>`; }).join('')
+            : `<div class="muted" style="padding:14px">Δεν βρέθηκαν καρτέλες.</div>`;
+          $$('[data-pk]', w).forEach(el => el.onclick = () => { close(); finish(el.dataset.pk); });
+        };
+        $('#pk-q', w).oninput = draw; draw(); if (!isPhone()) setTimeout(() => $('#pk-q', w).focus(), 20);
+      }});
+    w.onclose = () => finish(null);
+  });
+}
+
+/* settings */
+$('#btn-settings').onclick = () => {
+  document.body.classList.remove('nav-open');
+  const s = state.settings;
+  const catRow = c => `<div class="catrow" data-cid="${esc(c.id)}"><input class="inp ci" value="${esc(c.icon)}" maxlength="4" style="text-align:center"><input class="inp cn" value="${esc(c.name)}" placeholder="Όνομα"><input class="inp cf" value="${esc(c.fields.join(', '))}" placeholder="Πεδία, χωρισμένα με κόμμα"><button class="icon-btn cdel" title="Αφαίρεση">✕</button></div>`;
+  modal({title:'⚙️ Ρυθμίσεις', wide:true, body:`
+    <label class="lbl" style="margin-top:4px">Σύνδεση</label>
+    <div style="line-height:1.6">📁 OneDrive › <b>${esc(state.store.label)}</b>${state.account?.username ? `<br>👤 ${esc(state.account.username)}` : ''}</div>
+    ${state.mode === 'graph' ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="set-folder">Αλλαγή φακέλου…</button><button class="btn sm" id="set-logout">Αποσύνδεση</button></div>` : ''}
+    <label class="lbl">Κατηγορίες: εικονίδιο · όνομα · έτοιμα πεδία (με κόμμα)</label>
+    <div id="set-cats">${s.categories.map(catRow).join('')}</div>
+    <button class="btn sm" id="set-addcat">＋ Κατηγορία</button>
+    <div class="set-grid">
+      <div><label class="lbl">Brands (ένα ανά γραμμή)</label><textarea class="inp" id="set-brands">${esc(s.brands.join('\n'))}</textarea></div>
+      <div><label class="lbl">Καταστάσεις (μία ανά γραμμή)</label><textarea class="inp" id="set-status">${esc(s.statuses.join('\n'))}</textarea></div>
+    </div>
+    <label class="lbl">Φωτογραφίες</label>
+    <label><input type="checkbox" id="set-comp" ${s.compress ? 'checked' : ''}> Συμπίεση φωτογραφιών (λιγότερος χώρος, γρηγορότερο κινητό)</label>
+    <div style="margin-top:8px">Μέγιστη διάσταση: <input class="inp" id="set-max" type="number" min="800" max="8000" step="100" value="${s.maxSize}" style="width:110px"> px</div>
+    <label class="lbl">Εξαγωγή</label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="set-csvall">⬇ Όλες σε Excel (CSV)</button><button class="btn sm" id="set-json">⬇ Πλήρες αντίγραφο (JSON)</button></div>
+    <label class="lbl">Συσκευή</label>
+    <button class="btn sm" id="set-clear">Καθαρισμός προσωρινής μνήμης</button>
+    <div class="muted" style="font-size:12px;margin-top:6px">Η εφαρμογή κρατά αντίγραφο των καρτελών στη συσκευή για γρήγορο άνοιγμα και ανάγνωση χωρίς σήμα. Τα πρωτότυπα είναι πάντα στο OneDrive.</div>`,
+    footer:`<button class="btn" data-cancel>Άκυρο</button><button class="btn primary" data-save>Αποθήκευση</button>`,
+    onMount:(w, close) => {
+      $('#set-addcat', w).onclick = () => $('#set-cats', w).insertAdjacentHTML('beforeend', catRow({id:'c' + Date.now().toString(36), icon:'📁', name:'', fields:[]}));
+      $('#set-cats', w).onclick = ev => { const d = ev.target.closest('.cdel'); if (!d) return; const row = d.closest('.catrow'), id = row.dataset.cid;
+        const n = [...state.entries.values()].filter(e => e.category === id && !e.deleted).length;
+        if (n && !confirm(`Υπάρχουν ${n} καρτέλες σε αυτή την κατηγορία. Θα παραμείνουν, αλλά η κατηγορία δεν θα φαίνεται στο μενού. Συνέχεια;`)) return; row.remove(); };
+      $('[data-cancel]', w).onclick = close;
+      $('#set-json', w).onclick = exportJSON;
+      $('#set-csvall', w).onclick = () => exportCSV([...state.entries.values()].filter(e => !e.deleted && !e._new));
+      $('#set-clear', w).onclick = async () => { if (!confirm('Καθαρισμός της προσωρινής μνήμης της συσκευής; Τα δεδομένα στο OneDrive δεν επηρεάζονται.')) return;
+        await flushSaves(); if (pendingIds.size){ alert('Υπάρχουν αλλαγές που δεν έχουν ανέβει ακόμη. Συνδεθείτε στο διαδίκτυο και δοκιμάστε ξανά.'); return; }
+        for (const st of ['entries','blobs']) for (const [k] of await idbScan(st, K(''))) await idbDel(st, K(k));
+        location.reload(); };
+      if ($('#set-logout', w)) $('#set-logout', w).onclick = async () => { await flushSaves(); pca.logoutRedirect({account:pca.getActiveAccount()}); };
+      if ($('#set-folder', w)) $('#set-folder', w).onclick = () => {
+        const f = prompt('Διαδρομή φακέλου στο OneDrive (π.χ. «Βάση Γνώσης» ή «Έγγραφα/Βάση Γνώσης»):', state.store.label);
+        if (!f || !f.trim()) return;
+        const c = loadCfg(); c.folder = f.trim().replace(/^\/+|\/+$/g, ''); localStorage.setItem('kb-config', JSON.stringify(c)); location.reload();
+      };
+      $('[data-save]', w).onclick = async () => {
+        const cats = $$('.catrow', w).map(r => ({id:r.dataset.cid, icon:$('.ci', r).value.trim() || '📁', name:$('.cn', r).value.trim(), fields:$('.cf', r).value.split(',').map(x => x.trim()).filter(Boolean)})).filter(c => c.name);
+        if (!cats.length){ alert('Χρειάζεται τουλάχιστον μία κατηγορία.'); return; }
+        s.categories = cats;
+        s.brands = $('#set-brands', w).value.split('\n').map(x => x.trim()).filter(Boolean);
+        s.statuses = $('#set-status', w).value.split('\n').map(x => x.trim()).filter(Boolean);
+        s.compress = $('#set-comp', w).checked; s.maxSize = Math.max(800, +$('#set-max', w).value || 2000);
+        try{ await saveSettings(); close(); fillSelects(); render(); toast('Οι ρυθμίσεις αποθηκεύτηκαν.'); }catch(e){ alert('Σφάλμα: ' + e.message); }
+      };
+    }});
+};
+
+/* ---------------- export ---------------- */
+function download(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+const stamp = () => new Date().toISOString().slice(0,10);
+function exportCSV(list){
+  list = list || filtered();
+  const keys = []; list.forEach(e => e.fields.forEach(f => { if (f.k && !keys.includes(f.k)) keys.push(f.k); }));
+  const head = ['Τίτλος','Κατηγορία','Brand','Κατάσταση','Ετικέτες','Αγαπημένο', ...keys, 'Σημειώσεις','Αρχεία','Συνδέσεις','Δημιουργία','Ενημέρωση'];
+  const q = v => { v = String(v ?? ''); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const rows = list.map(e => [e.title, catOf(e.category).name, e.brand, e.status, e.tags.join(', '), e.pinned ? 'Ναι' : '',
+    ...keys.map(k => e.fields.filter(f => f.k === k).map(f => f.v).join(' | ')), e.body, e.files.map(f => f.orig).join(', '),
+    e.links.map(id => state.entries.get(id)?.title || '').filter(Boolean).join(', '), fmtDT(e.created), fmtDT(e.updated)]);
+  download(new Blob(['﻿' + [head, ...rows].map(r => r.map(q).join(';')).join('\r\n')], {type:'text/csv;charset=utf-8'}), `vasi_gnosis_${stamp()}.csv`);
+  toast(`Εξήχθησαν ${list.length} καρτέλες για Excel.`);
+}
+function exportJSON(){
+  const all = [...state.entries.values()].filter(e => !e._new).map(stripPriv);
+  download(new Blob([JSON.stringify({app:'Βάση Γνώσης', exported:nowISO(), settings:state.settings, entries:all}, null, 1)], {type:'application/json'}), `vasi_gnosis_backup_${stamp()}.json`);
+}
+$('#btn-export').onclick = () => exportCSV();
+
+/* ---------------- top bar & global events ---------------- */
+$('#btn-new').onclick = () => { document.body.classList.remove('nav-open'); newEntry(); };
+$('#fab-new').onclick = () => newEntry();
+$('#fab-cam').onclick = () => { camTarget = 'new'; $('#cam-in').click(); };
+$('#q').addEventListener('input', debounce(ev => { state.view.q = ev.target.value; renderMain(); }, 150));
+$('#q').addEventListener('keydown', ev => { if (ev.key === 'Escape'){ ev.target.value = ''; state.view.q = ''; renderMain(); } if (ev.key === 'Enter') ev.target.blur(); });
+$('#sort').onchange = ev => { state.view.sort = ev.target.value; saveView(); renderMain(); };
+$('#btn-layout').onclick = () => { state.view.layout = state.view.layout === 'grid' ? 'list' : 'grid'; saveView(); renderMain(); };
+$('#btn-refresh').onclick = async () => { try{ await refresh(true); toast('✓ Συγχρονίστηκε με το OneDrive.'); }catch(e){ toast('⚠️ ' + e.message, null, 5000); } };
+function saveView(){ try{ localStorage.setItem('kb-view', JSON.stringify({layout:state.view.layout, sort:state.view.sort})); }catch{} }
+async function refresh(loud){
+  if (!state.store || state.syncing) return;
+  setSync('busy');
+  try{ await retryPending(); await syncEntries(); await scanInbox(); setSync('ok'); }
+  catch(e){ setSync(e.offline ? 'off' : 'ok'); if (loud) throw e; return; }
+  render(); if (state.current) renderEdLinks();
+}
+window.addEventListener('focus', () => { if (state.store && Date.now() - state.lastScan > 15000) refresh().catch(console.warn); });
+
+$('#quick-in').addEventListener('keydown', ev => {
+  if (ev.key !== 'Enter') return;
+  ev.preventDefault();
+  const txt = ev.target.value.trim(); if (!txt) return;
+  const firstLine = txt.split(/(?<=[.!;?])\s/)[0];
+  const title = firstLine.length > 90 ? firstLine.slice(0, 87) + '…' : firstLine;
+  const e = createEntry({category:$('#quick-cat').value, title, body: title === txt ? '' : txt});
+  touch(e); ev.target.value = '';
+  toast('✓ Καταχωρήθηκε', {label:'Άνοιγμα', fn:() => openEditor(e.id)});
+});
+
+document.addEventListener('keydown', ev => {
+  const k = ev.key.toLowerCase();
+  if ((ev.ctrlKey || ev.metaKey) && k === 'k'){ ev.preventDefault(); if (state.current) closeEditor(); $('#q').focus(); $('#q').select(); }
+  else if (ev.altKey && (k === 'n' || k === 'ν')){ ev.preventDefault(); if (state.store) newEntry(); }
+  else if (ev.key === 'Escape'){
+    if (!$('#lightbox').classList.contains('hidden')) lbClose();
+    else if ($('#modal-root').children.length){ const w = $('#modal-root').lastElementChild; w.remove(); w.onclose?.(); }
+    else if (document.body.classList.contains('nav-open')) document.body.classList.remove('nav-open');
+    else if (state.current && document.activeElement?.id !== 'q') closeEditor();
+  }
+  else if (!$('#lightbox').classList.contains('hidden')){ if (ev.key === 'ArrowLeft') lbMove(-1); if (ev.key === 'ArrowRight') lbMove(1); }
+});
+
+/* paste images: into the open card, or into a new card */
+document.addEventListener('paste', async ev => {
+  if (!state.store) return;
+  const files = [...(ev.clipboardData?.files || [])];
+  if (!files.length) return;
+  if (ev.target.closest?.('input,textarea') && ev.clipboardData.types.includes('text/plain')) return;   // text from Excel etc.
+  ev.preventDefault();
+  if (state.current && !state.current.deleted){ await addFilesToEntry(state.current, files); }
+  else if (!$('#modal-root').children.length){ const e = newEntry({category:'product'}); await addFilesToEntry(e, files); }
+});
+
+/* drag & drop (computer) */
+let dragDepth = 0;
+document.addEventListener('dragenter', ev => { if (ev.dataTransfer?.types?.includes('Files')){ dragDepth++; $('#drawer').classList.add('dragover'); } });
+document.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#drawer').classList.remove('dragover'); });
+document.addEventListener('dragover', ev => { if (ev.dataTransfer?.types?.includes('Files')) ev.preventDefault(); });
+document.addEventListener('drop', async ev => {
+  const files = [...(ev.dataTransfer?.files || [])]; dragDepth = 0; $('#drawer').classList.remove('dragover');
+  if (!files.length || !state.store) return;
+  ev.preventDefault();
+  try{
+    if (state.current && !state.current.deleted) await addFilesToEntry(state.current, files);
+    else if (state.view.nav === 'inbox'){ for (const f of files) await state.store.putInbox(safeName(baseOf(f.name)) + '.' + (extOf(f.name) || 'bin'), f); await scanInbox(); render(); }
+    else { const e = newEntry({category:'product'}); await addFilesToEntry(e, files); }
+  }catch(e){ toast('⚠️ ' + e.message, null, 6000); }
+});
+
+boot();
+</script>
+</body>
+</html>
